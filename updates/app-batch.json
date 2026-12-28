@@ -1,6 +1,6 @@
 {
-  "version": "0.1.2",
-  "installerUrl": "https://github.com/thanh271006/VTVL-Tools-Updates/releases/download/v0.1.2/VTVLAppBatchTool-Setup.exe",
-  "sha256": "c0402a22437d787549923da41696784d4f532d5a782bf85bccdc01a93e952663",
-  "notes": "Bản phát hành VTVL App Batch Tool 0.1.2: cải thiện giao diện và theo dõi tiến trình."
+  "version": "0.1.3",
+  "installerUrl": "https://github.com/thanh271006/VTVL-Tools-Updates/releases/download/v0.1.3/VTVLAppBatchTool-Setup.exe",
+  "sha256": "95000ce9eff541bba86ea4231b8e8cae88f0624cd388a004fac1d68a4448af89",
+  "notes": "Bản phát hành VTVL App Batch Tool 0.1.3: sửa hiển thị DPI, thêm logo và giao diện tiếng Việt."
 }
