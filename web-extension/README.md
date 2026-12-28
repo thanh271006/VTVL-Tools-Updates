@@ -1,4 +1,4 @@
-# Trợ lý web VTVL 0.1.9
+# Trợ lý web VTVL 0.1.10
 
 Chrome Extension Manifest V3 chạy trên Windows và macOS. Giao diện dùng cùng bộ token với hai ứng dụng Windows để hạn chế lệch bố cục khi chuyển nền tảng.
 

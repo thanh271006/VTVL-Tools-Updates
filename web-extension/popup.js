@@ -109,7 +109,7 @@ async function runQueue() {
   }
 }
 
-const EXTENSION_VERSION = '0.1.9';
+const EXTENSION_VERSION = '0.1.10';
 const EXTENSION_MANIFEST_URL = 'https://raw.githubusercontent.com/thanh271006/VTVL-Tools-Updates/main/updates/extension.json';
 const versionParts = value => String(value || '0').split('.').map(part => Number(part) || 0);
 const isNewer = (latest, current) => { const a = versionParts(latest), b = versionParts(current); for (let i = 0; i < Math.max(a.length, b.length); i++) { if ((a[i] || 0) !== (b[i] || 0)) return (a[i] || 0) > (b[i] || 0); } return false; };

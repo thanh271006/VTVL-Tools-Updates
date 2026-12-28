@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Trợ lý web VTVL",
-  "version": "0.1.9",
+  "version": "0.1.10",
   "description": "Hỗ trợ thao tác Cổng kê khai VTVL theo mã đơn vị và mã gói.",
   "permissions": [
     "activeTab",

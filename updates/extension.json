@@ -1,7 +1,7 @@
 {
-  "version": "0.1.9",
-  "downloadUrl": "https://github.com/thanh271006/VTVL-Tools-Updates/releases/download/v0.1.9/VTVLWebAssistant-0.1.9.zip",
-  "releaseUrl": "https://github.com/thanh271006/VTVL-Tools-Updates/releases/tag/v0.1.9",
-  "sha256": "b35e68d5dfc7c82dd0acf35a7cdde91a30eb13f216def5b0bceff33ff9bdab68",
-  "notes": "Đồng bộ giao diện với hai ứng dụng Windows, bổ sung kiểm tra bản mới và giữ cơ chế dừng an toàn khi không nhận diện duy nhất thao tác."
+  "version": "0.1.10",
+  "downloadUrl": "https://github.com/thanh271006/VTVL-Tools-Updates/releases/download/v0.1.10/VTVLWebAssistant-0.1.10.zip",
+  "releaseUrl": "https://github.com/thanh271006/VTVL-Tools-Updates/releases/tag/v0.1.10",
+  "sha256": "c8a62b276b170a20aac7840c9747cd0275246d55f2cf57e7248a3aef96fa5016",
+  "notes": "Sửa payload UI WebView2 ở hai app và đồng bộ extension cùng bản phát hành 0.1.10."
 }
