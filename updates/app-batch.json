@@ -1,6 +1,6 @@
 {
-  "version": "0.1.7",
-  "installerUrl": "https://github.com/thanh271006/VTVL-Tools-Updates/releases/download/v0.1.7/VTVLAppBatchTool-Setup.exe",
-  "sha256": "771b3db574b21173efc55797988792b16542ecfa027c8b5f6295c8b48bb87be4",
-  "notes": "Bản sửa lỗi cập nhật: chờ ứng dụng cũ thoát hoàn toàn, chạy bộ cài với quyền quản trị và mở lại ứng dụng sau khi cài."
+  "version": "0.1.8",
+  "installerUrl": "https://github.com/thanh271006/VTVL-Tools-Updates/releases/download/v0.1.8/VTVLAppBatchTool-Setup.exe",
+  "sha256": "03cf756aef1bdb29888c9a560221b75929f6632f5cf48f95090a43b9ecd7893c",
+  "notes": "Sửa lỗi khởi động trên DPI khác nhau: SplitContainer tự tính theo kích thước thực tế; giữ cơ chế cập nhật an toàn và log lỗi."
 }
