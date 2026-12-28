@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>VTVL Tools · Bản xem trước giao diện</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    :root { color-scheme: light; }
+    * { box-sizing: border-box; }
+    body { font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+    .tabular { font-variant-numeric: tabular-nums; }
+    .soft-shadow { box-shadow: 0 8px 30px rgba(15, 23, 42, .045); }
+    .state-panel { display: none; }
+    .state-panel.active { display: block; }
+  </style>
+</head>
+<body class="min-h-screen bg-slate-50 text-slate-900 antialiased">
+  <div class="min-h-screen lg:grid lg:grid-cols-[240px_1fr]">
+    <aside class="hidden border-r border-slate-200/80 bg-white lg:flex lg:flex-col">
+      <div class="flex h-20 items-center gap-3 border-b border-slate-200/80 px-5">
+        <div class="grid h-10 w-10 place-items-center rounded-xl bg-[#b5121b] shadow-sm">
+          <span class="text-sm font-bold tracking-tight text-amber-200">VTVL</span>
+        </div>
+        <div>
+          <p class="text-sm font-semibold tracking-tight text-slate-950">VTVL Tools</p>
+          <p class="mt-0.5 text-xs text-slate-500">Bộ công cụ xử lý hồ sơ</p>
+        </div>
+      </div>
+
+      <nav class="flex-1 space-y-1 p-3" aria-label="Điều hướng chính">
+        <p class="px-3 pb-2 pt-2 text-[11px] font-semibold uppercase tracking-[.12em] text-slate-400">Không gian làm việc</p>
+        <button class="nav-item flex w-full items-center gap-3 rounded-xl bg-slate-900 px-3 py-2.5 text-left text-sm font-semibold text-white" data-view="password">
+          <i data-lucide="key-round" class="h-4 w-4"></i><span>Đổi mật khẩu</span>
+        </button>
+        <button class="nav-item flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm font-medium text-slate-600 transition-all duration-200 hover:bg-slate-100 hover:text-slate-950" data-view="batch">
+          <i data-lucide="files" class="h-4 w-4"></i><span>Xử lý hồ sơ</span>
+        </button>
+        <button class="nav-item flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm font-medium text-slate-600 transition-all duration-200 hover:bg-slate-100 hover:text-slate-950" data-view="logs">
+          <i data-lucide="clipboard-list" class="h-4 w-4"></i><span>Nhật ký phiên</span>
+        </button>
+      </nav>
+
+      <div class="border-t border-slate-200/80 p-4">
+        <div class="rounded-xl border border-slate-200 bg-slate-50 p-3">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-medium text-slate-500">Phiên bản</span>
+            <span class="rounded-full bg-emerald-50 px-2 py-1 text-[11px] font-semibold text-emerald-700">0.1.5</span>
+          </div>
+          <p class="mt-2 text-xs leading-5 text-slate-500">Nhật ký và ảnh chẩn đoán được lưu cục bộ trên máy.</p>
+        </div>
+      </div>
+    </aside>
+
+    <main class="min-w-0">
+      <header class="flex min-h-20 items-center justify-between gap-4 border-b border-slate-200/80 bg-white px-5 py-4 sm:px-8">
+        <div class="flex min-w-0 items-center gap-3">
+          <div class="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-[#b5121b] lg:hidden"><span class="text-[11px] font-bold text-amber-200">VTVL</span></div>
+          <div class="min-w-0">
+            <p class="truncate text-sm font-semibold tracking-tight text-slate-950">Không gian xử lý tập trung</p>
+            <p class="mt-1 truncate text-xs text-slate-500">Theo dõi tiến độ và xử lý lỗi theo từng đơn vị</p>
+          </div>
+        </div>
+        <div class="flex shrink-0 items-center gap-2">
+          <span class="hidden items-center gap-2 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-semibold text-emerald-700 sm:inline-flex"><span class="h-2 w-2 rounded-full bg-emerald-500"></span>Sẵn sàng</span>
+          <button class="inline-flex h-10 items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 text-sm font-semibold text-slate-700 transition-all duration-200 hover:border-slate-300 hover:bg-slate-50 active:scale-[.98]" aria-label="Kiểm tra cập nhật"><i data-lucide="refresh-cw" class="h-4 w-4"></i><span class="hidden sm:inline">Cập nhật</span></button>
+        </div>
+      </header>
+
+      <div class="mx-auto max-w-[1500px] space-y-6 p-5 sm:p-8">
+        <section class="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+          <div>
+            <div class="mb-3 inline-flex items-center gap-2 rounded-full border border-blue-200 bg-blue-50 px-3 py-1.5 text-xs font-semibold text-blue-700"><i data-lucide="shield-check" class="h-3.5 w-3.5"></i>Quy trình có kiểm soát</div>
+            <h1 id="pageTitle" class="text-2xl font-semibold tracking-tight text-slate-950 sm:text-3xl">Đổi mật khẩu hàng loạt</h1>
+            <p id="pageDescription" class="mt-2 max-w-2xl text-sm leading-6 text-slate-500">Nạp danh sách tài khoản, đổi sang mật khẩu mới và xác minh từng tài khoản trước khi chuyển sang bước tiếp theo.</p>
+          </div>
+          <div class="flex items-center gap-2 text-xs text-slate-500"><i data-lucide="clock-3" class="h-4 w-4"></i>Cập nhật lần cuối: 19:06 · 28/12/2026</div>
+        </section>
+
+        <section class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4" aria-label="Tổng quan tiến độ">
+          <article class="rounded-2xl border border-slate-200/80 bg-white p-5 soft-shadow"><div class="flex items-center justify-between"><span class="text-xs font-semibold uppercase tracking-[.08em] text-slate-500">Tổng tài khoản</span><i data-lucide="users" class="h-4 w-4 text-slate-400"></i></div><p class="tabular mt-4 text-3xl font-semibold tracking-tight text-slate-950">126</p><p class="mt-1 text-xs text-slate-500">Đã nạp từ file Excel</p></article>
+          <article class="rounded-2xl border border-emerald-200/70 bg-emerald-50/60 p-5 soft-shadow"><div class="flex items-center justify-between"><span class="text-xs font-semibold uppercase tracking-[.08em] text-emerald-700">Thành công</span><i data-lucide="circle-check" class="h-4 w-4 text-emerald-600"></i></div><p class="tabular mt-4 text-3xl font-semibold tracking-tight text-emerald-900">119</p><p class="mt-1 text-xs text-emerald-700">94,4% tổng danh sách</p></article>
+          <article class="rounded-2xl border border-rose-200/70 bg-rose-50/60 p-5 soft-shadow"><div class="flex items-center justify-between"><span class="text-xs font-semibold uppercase tracking-[.08em] text-rose-700">Cần xử lý</span><i data-lucide="triangle-alert" class="h-4 w-4 text-rose-600"></i></div><p class="tabular mt-4 text-3xl font-semibold tracking-tight text-rose-900">2</p><p class="mt-1 text-xs text-rose-700">Dừng tại đơn vị lỗi</p></article>
+          <article class="rounded-2xl border border-amber-200/70 bg-amber-50/60 p-5 soft-shadow"><div class="flex items-center justify-between"><span class="text-xs font-semibold uppercase tracking-[.08em] text-amber-700">Đang xử lý</span><i data-lucide="loader-circle" class="h-4 w-4 text-amber-600"></i></div><p class="tabular mt-4 text-3xl font-semibold tracking-tight text-amber-900">120/126</p><p class="mt-1 text-xs text-amber-700">Đơn vị hiện tại: XA120</p></article>
+        </section>
+
+        <section class="rounded-2xl border border-slate-200/80 bg-white p-5 soft-shadow sm:p-6" aria-labelledby="inputTitle">
+          <div class="flex flex-col justify-between gap-3 border-b border-slate-200/80 pb-5 sm:flex-row sm:items-center">
+            <div class="flex items-start gap-3"><div class="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-slate-900 text-sm font-semibold text-white">1</div><div><h2 id="inputTitle" class="font-semibold tracking-tight text-slate-950">Chuẩn bị dữ liệu</h2><p class="mt-1 text-sm text-slate-500">Kiểm tra file và thông tin trước khi chạy hàng loạt.</p></div></div>
+            <span class="inline-flex items-center gap-2 text-xs font-medium text-slate-500"><i data-lucide="lock-keyhole" class="h-3.5 w-3.5"></i>Dữ liệu chỉ lưu trên máy này</span>
+          </div>
+          <div class="mt-5 grid gap-4 lg:grid-cols-[minmax(0,1fr)_220px_150px]">
+            <label class="block"><span class="mb-2 block text-sm font-semibold text-slate-700">File danh sách</span><div class="flex h-11 items-center gap-3 rounded-xl border border-slate-200 bg-slate-50 px-3 text-sm text-slate-500"><i data-lucide="file-spreadsheet" class="h-4 w-4 shrink-0 text-slate-400"></i><span class="truncate">danh_sach_don_vi_2026.xlsx</span><span class="ml-auto shrink-0 text-xs text-slate-400">126 dòng</span></div></label>
+            <label class="block"><span class="mb-2 block text-sm font-semibold text-slate-700">Mật khẩu mới</span><div class="flex h-11 items-center rounded-xl border border-slate-200 bg-white px-3"><input class="w-full border-0 bg-transparent text-sm tracking-widest outline-none" value="•••••••••••" aria-label="Mật khẩu mới" readonly><i data-lucide="eye-off" class="h-4 w-4 text-slate-400"></i></div></label>
+            <label class="block"><span class="mb-2 block text-sm font-semibold text-slate-700">Số lần thử</span><div class="flex h-11 items-center rounded-xl border border-slate-200 bg-white px-3"><span class="text-sm font-semibold text-slate-800">2</span><span class="ml-auto text-xs text-slate-400">lần</span></div></label>
+          </div>
+          <div class="mt-5 flex flex-col gap-3 border-t border-slate-200/80 pt-5 sm:flex-row sm:items-center">
+            <button class="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-slate-900 px-5 text-sm font-semibold text-white transition-all duration-200 hover:bg-slate-800 active:scale-[.98]"><i data-lucide="play" class="h-4 w-4"></i>Bắt đầu xử lý</button>
+            <button class="inline-flex h-11 items-center justify-center gap-2 rounded-xl border border-rose-200 bg-rose-50 px-5 text-sm font-semibold text-rose-700 transition-all duration-200 hover:bg-rose-100 active:scale-[.98]"><i data-lucide="square" class="h-4 w-4"></i>Dừng</button>
+            <span class="text-xs leading-5 text-slate-500 sm:ml-2">Mật khẩu mặc định: <strong class="font-semibold text-slate-700">Hanoi@2026</strong> · bật xác minh sau khi đổi.</span>
+          </div>
+        </section>
+
+        <section class="grid gap-6 xl:grid-cols-[minmax(0,1.55fr)_minmax(320px,.75fr)]">
+          <article class="min-w-0 overflow-hidden rounded-2xl border border-slate-200/80 bg-white soft-shadow">
+            <div class="flex items-center justify-between gap-4 border-b border-slate-200/80 px-5 py-4 sm:px-6"><div><h2 class="font-semibold tracking-tight text-slate-950">Kết quả theo tài khoản</h2><p class="mt-1 text-xs text-slate-500">Theo dõi từng đơn vị và bước lỗi gần nhất.</p></div><button class="inline-flex h-9 items-center gap-2 rounded-lg border border-slate-200 px-3 text-xs font-semibold text-slate-600 transition-all duration-200 hover:bg-slate-50"><i data-lucide="download" class="h-3.5 w-3.5"></i>Xuất báo cáo</button></div>
+            <div class="overflow-x-auto"><table class="min-w-[760px] w-full text-left text-sm"><thead class="bg-slate-50 text-xs font-semibold uppercase tracking-[.06em] text-slate-500"><tr><th class="px-5 py-3 sm:px-6">Mã đơn vị</th><th class="px-4 py-3">Đơn vị</th><th class="px-4 py-3">Trạng thái</th><th class="px-4 py-3">Bước gần nhất</th><th class="px-4 py-3">Lần thử</th><th class="px-4 py-3">Thông báo</th></tr></thead><tbody class="divide-y divide-slate-100"><tr class="hover:bg-slate-50/70"><td class="px-5 py-4 font-semibold text-slate-900 sm:px-6">XA118</td><td class="px-4 py-4 text-slate-700">UBND xã Minh Khai</td><td class="px-4 py-4"><span class="inline-flex rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-700">Thành công</span></td><td class="px-4 py-4 text-slate-600">Xác minh mật khẩu mới</td><td class="tabular px-4 py-4 text-slate-600">1</td><td class="px-4 py-4 text-slate-500">Đã hoàn tất</td></tr><tr class="bg-amber-50/40 hover:bg-amber-50"><td class="px-5 py-4 font-semibold text-slate-900 sm:px-6">XA120</td><td class="px-4 py-4 text-slate-700">UBND phường Hoàng Văn Thụ</td><td class="px-4 py-4"><span class="inline-flex rounded-full bg-amber-50 px-2.5 py-1 text-xs font-semibold text-amber-700">Đang xử lý</span></td><td class="px-4 py-4 text-slate-600">Đăng nhập bằng mật khẩu tạm</td><td class="tabular px-4 py-4 text-slate-600">1/2</td><td class="px-4 py-4 text-slate-500">Đang chờ phản hồi</td></tr><tr class="bg-rose-50/40 hover:bg-rose-50"><td class="px-5 py-4 font-semibold text-slate-900 sm:px-6">XA121</td><td class="px-4 py-4 text-slate-700">UBND xã Tân Lập</td><td class="px-4 py-4"><span class="inline-flex rounded-full bg-rose-50 px-2.5 py-1 text-xs font-semibold text-rose-700">Lỗi</span></td><td class="px-4 py-4 text-slate-600">Kết nối ứng dụng</td><td class="tabular px-4 py-4 text-slate-600">2/2</td><td class="px-4 py-4 text-rose-700">Không tìm thấy cửa sổ ứng dụng</td></tr></tbody></table></div>
+            <div class="flex items-center justify-between border-t border-slate-200/80 px-5 py-3 text-xs text-slate-500 sm:px-6"><span>Đang hiển thị 3 dòng gần nhất</span><span class="inline-flex items-center gap-1.5 font-medium text-slate-600"><i data-lucide="pause-circle" class="h-3.5 w-3.5"></i>Dừng tại dòng lỗi</span></div>
+          </article>
+
+          <article class="rounded-2xl border border-slate-200/80 bg-slate-950 p-5 text-slate-100 soft-shadow sm:p-6"><div class="flex items-center justify-between"><div><h2 class="font-semibold tracking-tight">Nhật ký chi tiết</h2><p class="mt-1 text-xs text-slate-400">Cập nhật theo thời gian thực</p></div><span class="inline-flex items-center gap-2 rounded-full bg-slate-800 px-2.5 py-1 text-[11px] font-semibold text-slate-300"><span class="h-1.5 w-1.5 rounded-full bg-emerald-400"></span>Đang ghi</span></div><div class="mt-5 space-y-4 border-l border-slate-700 pl-4 text-xs leading-5"><div><p class="font-medium text-slate-200">19:06:07 · Bắt đầu xử lý</p><p class="text-slate-400">Đã đọc 126 tài khoản từ file Excel.</p></div><div><p class="font-medium text-slate-200">19:06:16 · XA118</p><p class="text-slate-400">Đổi mật khẩu và xác minh thành công.</p></div><div><p class="font-medium text-amber-300">19:06:24 · XA120</p><p class="text-slate-400">Đang chờ màn hình đăng nhập phản hồi.</p></div><div><p class="font-medium text-rose-300">19:06:42 · XA121</p><p class="text-slate-400">Không tìm thấy cửa sổ ứng dụng; đã lưu ảnh chẩn đoán.</p></div></div><div class="mt-6 rounded-xl border border-slate-800 bg-slate-900 p-3 text-xs leading-5 text-slate-400"><span class="font-semibold text-slate-200">Khi chưa chạy:</span> nhật ký sẽ hiển thị hướng dẫn bắt đầu thay vì để trống.</div></article>
+        </section>
+
+        <section class="rounded-2xl border border-slate-200/80 bg-white p-5 soft-shadow sm:p-6" aria-labelledby="statesTitle">
+          <div class="flex flex-col justify-between gap-3 sm:flex-row sm:items-center"><div><h2 id="statesTitle" class="font-semibold tracking-tight text-slate-950">Xem nhanh các trạng thái</h2><p class="mt-1 text-sm text-slate-500">Dùng để kiểm tra giao diện khi chạy thật.</p></div><div class="flex flex-wrap gap-2"><button class="state-btn rounded-lg bg-slate-900 px-3 py-2 text-xs font-semibold text-white" data-state="empty">Trống</button><button class="state-btn rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-600" data-state="loading">Đang chạy</button><button class="state-btn rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-600" data-state="error">Có lỗi</button></div></div>
+          <div class="mt-5">
+            <div id="state-empty" class="state-panel active rounded-xl border border-dashed border-slate-300 bg-slate-50 p-8 text-center"><i data-lucide="inbox" class="mx-auto h-7 w-7 text-slate-400"></i><p class="mt-3 text-sm font-semibold text-slate-700">Chưa có kết quả</p><p class="mt-1 text-xs text-slate-500">Chọn file danh sách rồi bấm “Bắt đầu xử lý”.</p></div>
+            <div id="state-loading" class="state-panel rounded-xl border border-blue-200 bg-blue-50 p-5"><div class="flex items-center gap-3"><i data-lucide="loader-circle" class="h-5 w-5 animate-spin text-blue-600"></i><div><p class="text-sm font-semibold text-blue-900">Đang xử lý XA120</p><p class="mt-1 text-xs text-blue-700">Đang chờ đăng nhập phản hồi · lần thử 1/2</p></div></div><div class="mt-4 h-2 overflow-hidden rounded-full bg-blue-100"><div class="h-full w-[76%] rounded-full bg-blue-600"></div></div></div>
+            <div id="state-error" class="state-panel rounded-xl border border-rose-200 bg-rose-50 p-5"><div class="flex items-start gap-3"><i data-lucide="circle-alert" class="mt-0.5 h-5 w-5 shrink-0 text-rose-600"></i><div><p class="text-sm font-semibold text-rose-900">Đã dừng tại XA121</p><p class="mt-1 text-xs leading-5 text-rose-700">Không tìm thấy cửa sổ ứng dụng sau 2 lần thử. Ảnh chẩn đoán đã được lưu để kiểm tra.</p><button class="mt-3 inline-flex items-center gap-2 rounded-lg bg-rose-700 px-3 py-2 text-xs font-semibold text-white transition-all duration-200 hover:bg-rose-800 active:scale-[.98]"><i data-lucide="folder-open" class="h-3.5 w-3.5"></i>Mở thư mục chẩn đoán</button></div></div></div>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    lucide.createIcons();
+    const title = document.getElementById('pageTitle');
+    const description = document.getElementById('pageDescription');
+    document.querySelectorAll('.nav-item').forEach(button => button.addEventListener('click', () => {
+      document.querySelectorAll('.nav-item').forEach(item => item.className = 'nav-item flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm font-medium text-slate-600 transition-all duration-200 hover:bg-slate-100 hover:text-slate-950');
+      button.className = 'nav-item flex w-full items-center gap-3 rounded-xl bg-slate-900 px-3 py-2.5 text-left text-sm font-semibold text-white';
+      if (button.dataset.view === 'batch') { title.textContent = 'Xử lý hồ sơ trên ứng dụng'; description.textContent = 'Đăng nhập, đồng bộ, xóa biểu, nạp Excel, kiểm tra và giao nộp theo từng đơn vị.'; }
+      else if (button.dataset.view === 'logs') { title.textContent = 'Nhật ký phiên làm việc'; description.textContent = 'Tra cứu trạng thái, thời gian, lỗi và ảnh chẩn đoán của các lần chạy gần đây.'; }
+      else { title.textContent = 'Đổi mật khẩu hàng loạt'; description.textContent = 'Nạp danh sách tài khoản, đổi sang mật khẩu mới và xác minh từng tài khoản trước khi chuyển sang bước tiếp theo.'; }
+    }));
+    document.querySelectorAll('.state-btn').forEach(button => button.addEventListener('click', () => {
+      document.querySelectorAll('.state-btn').forEach(item => { item.className = 'state-btn rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-600'; });
+      button.className = 'state-btn rounded-lg bg-slate-900 px-3 py-2 text-xs font-semibold text-white';
+      document.querySelectorAll('.state-panel').forEach(panel => panel.classList.remove('active'));
+      document.getElementById(`state-${button.dataset.state}`).classList.add('active');
+    }));
+  </script>
+</body>
+</html>
