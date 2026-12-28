@@ -1,6 +1,6 @@
 {
-  "version": "0.1.6",
-  "installerUrl": "https://github.com/thanh271006/VTVL-Tools-Updates/releases/download/v0.1.6/VTVLAppBatchTool-Setup.exe",
-  "sha256": "9a26bae4f6ef996ae247a29afc8422ed5f1a4850b4392492bd61fb00d3bf30e3",
-  "notes": "Bản phát hành VTVL App Batch Tool 0.1.6: đồng bộ CTA navy và giao diện final theo design system."
+  "version": "0.1.7",
+  "installerUrl": "https://github.com/thanh271006/VTVL-Tools-Updates/releases/download/v0.1.7/VTVLAppBatchTool-Setup.exe",
+  "sha256": "771b3db574b21173efc55797988792b16542ecfa027c8b5f6295c8b48bb87be4",
+  "notes": "Bản sửa lỗi cập nhật: chờ ứng dụng cũ thoát hoàn toàn, chạy bộ cài với quyền quản trị và mở lại ứng dụng sau khi cài."
 }
