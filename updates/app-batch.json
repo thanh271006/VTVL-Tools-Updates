@@ -1,6 +1,6 @@
 {
-  "version": "0.1.3",
-  "installerUrl": "https://github.com/thanh271006/VTVL-Tools-Updates/releases/download/v0.1.3/VTVLAppBatchTool-Setup.exe",
-  "sha256": "95000ce9eff541bba86ea4231b8e8cae88f0624cd388a004fac1d68a4448af89",
-  "notes": "Bản phát hành VTVL App Batch Tool 0.1.3: sửa hiển thị DPI, thêm logo và giao diện tiếng Việt."
+  "version": "0.1.6",
+  "installerUrl": "https://github.com/thanh271006/VTVL-Tools-Updates/releases/download/v0.1.6/VTVLAppBatchTool-Setup.exe",
+  "sha256": "9a26bae4f6ef996ae247a29afc8422ed5f1a4850b4392492bd61fb00d3bf30e3",
+  "notes": "Bản phát hành VTVL App Batch Tool 0.1.6: đồng bộ CTA navy và giao diện final theo design system."
 }
