@@ -4,10 +4,10 @@ OutFile "..\\artifacts\\PasswordResetTool-Setup.exe"
 InstallDir "$PROGRAMFILES64\\VTVL Password Reset Tool"
 RequestExecutionLevel admin
 SetCompressor /SOLID lzma
-VIProductVersion "0.1.9.0"
-VIAddVersionKey /LANG=1033 "ProductVersion" "0.1.9"
+VIProductVersion "0.1.10.0"
+VIAddVersionKey /LANG=1033 "ProductVersion" "0.1.10"
 VIAddVersionKey /LANG=1033 "FileDescription" "Công cụ đổi mật khẩu VTVL"
-VIAddVersionKey /LANG=1033 "FileVersion" "0.1.9"
+VIAddVersionKey /LANG=1033 "FileVersion" "0.1.10"
 
 Page directory
 Page instfiles

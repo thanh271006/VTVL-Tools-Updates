@@ -1,6 +1,6 @@
 {
-  "version": "0.1.9",
-  "installerUrl": "https://github.com/thanh271006/VTVL-Tools-Updates/releases/download/v0.1.9/VTVLAppBatchTool-Setup.exe",
-  "sha256": "0660d6871c715e22aa87acb822a94741f5567e732c75c9dc11c85d03b4818954",
-  "notes": "Đồng bộ giao diện dùng chung với bản đã chốt, thêm log/metrics nhất quán và giữ cơ chế cập nhật an toàn có xác minh SHA-256."
+  "version": "0.1.10",
+  "installerUrl": "https://github.com/thanh271006/VTVL-Tools-Updates/releases/download/v0.1.10/VTVLAppBatchTool-Setup.exe",
+  "sha256": "489b920195eea20774aea4c334590ce9e1f1b0e2d2e3e5852866777521bcbd5c",
+  "notes": "Sửa lỗi bridge WebView2 khiến trạng thái, log và file hiển thị undefined; giữ cơ chế cập nhật và nhật ký."
 }

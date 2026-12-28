@@ -8,7 +8,7 @@ namespace VTVLAppBatchTool;
 
 public sealed partial class Form1 : Form
 {
-    private const string AppVersion = "0.1.9";
+    private const string AppVersion = "0.1.10";
     private const string UpdateManifestUrl = "https://raw.githubusercontent.com/thanh271006/VTVL-Tools-Updates/main/updates/app-batch.json";
     private readonly WebView2 _web = new() { Dock = DockStyle.Fill, BackColor = Color.FromArgb(248, 250, 252) };
     private readonly AuditLogger _logger = new();
@@ -70,7 +70,7 @@ public sealed partial class Form1 : Form
             {
                 case "ready":
                     Post("status", new { text = "Sẵn sàng", tone = "ready" });
-                    AppendLog("Đã mở giao diện VTVL 0.1.9.");
+                    AppendLog("Đã mở giao diện VTVL 0.1.10.");
                     break;
                 case "chooseFile": Browse(); break;
                 case "start":
