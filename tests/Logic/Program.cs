@@ -129,15 +129,12 @@ try
         }
         wb.SaveAs(Path.Combine(unit,"CP-T01X00000.00.U001.xlsx"));
     }
-    using(var idsBook=new XLWorkbook())
-    {
-        var tab=idsBook.AddWorksheet("Users");
-        tab.Cell("A1").Value="Tài khoản";
-        tab.Cell("A2").Value="pheduyet_demo";
-        tab.Cell("A3").Value="kekhai_demo";
-        tab.Cell("B2").Value="secret-test";
-        idsBook.SaveAs(Path.Combine(unit,"ids.xlsx"));
-    }
+    File.WriteAllText(Path.Combine(unit,"test.txt"),"Tài khoản nhập liệu: kekhai_demo\nmk: secret-test\nTài khoản Bí thư: pheduyet_demo");
+    var oldSync="14:55 · ĐÃ CẬP NHẬT TỪ MÁY CHỦ, KHÔNG CÓ THAY ĐỔI";
+    Assert(!SyncEvidence.HasNew([oldSync],[oldSync]),"ignore previous sync");
+    Assert(SyncEvidence.HasNew([oldSync],["14:57 · ĐÃ CẬP NHẬT TỪ MÁY CHỦ, KHÔNG CÓ THAY ĐỔI"]),"fresh sync");
+    Assert(!SyncEvidence.HasNew([],["ĐÃ GỬI HẾT LÊN MÁY CHỦ"]),"upload is not download");
+    Assert(SyncEvidence.Stale(new System.Runtime.InteropServices.COMException("",unchecked((int)0x80040201))),"stale UIA");
     var pairs=FolderItem.Scan(root);
     Assert(pairs.Count==2 && pairs[0].Data==null && pairs[1].Data!=null,"isolate invalid folder");
     Assert(pairs[1].Approver=="pheduyet_demo" && pairs[1].User=="kekhai_demo" && !pairs[1].ToString().Contains("secret-test"),"separate portal role");

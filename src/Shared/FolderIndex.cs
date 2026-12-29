@@ -4,6 +4,7 @@ namespace VTVL.Tools;
 
 internal sealed record FolderItem(string Folder, Dossier? Data, string User, string UserPassword, string Approver, string ApproverPassword, string Error)
 {
+    public override string ToString() => Folder;
     internal static List<FolderItem> Scan(string root)
     {
         var result = new List<FolderItem>();

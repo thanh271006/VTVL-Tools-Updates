@@ -58,3 +58,15 @@ internal static class Evidence
         return blockers.Any(s => text.Contains(Exact(s)));
     }
 }
+
+internal static class SyncEvidence
+{
+    internal static bool Stale(Exception ex) =>
+        ex.HResult==unchecked((int)0x80040201) || ex.InnerException is {} inner && Stale(inner);
+    internal static bool IsSuccess(string text) =>
+        text is "CẬP NHẬT TỪ MÁY CHỦ THÀNH CÔNG" or "ĐÃ CẬP NHẬT TỪ MÁY CHỦ" or "ĐỒNG BỘ THÀNH CÔNG"
+        || System.Text.RegularExpressions.Regex.IsMatch(text,
+            @"^(?:[0-9/: .-]+·\s*)?ĐÃ CẬP NHẬT TỪ MÁY CHỦ, KHÔNG CÓ THAY ĐỔI[.!]?$");
+    internal static bool HasNew(string[] before,string[] after) =>
+        after.Any(x=>IsSuccess(x) && !before.Contains(x));
+}

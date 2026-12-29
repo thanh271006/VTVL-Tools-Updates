@@ -21,6 +21,41 @@ internal sealed partial class Session
         Until(v => ActionFor(v,label)!=null,label);
         Invoke(ActionFor(Guard(e),label) ?? throw new Issue("Không tìm thấy đúng nút "+label));
     }
+    void SyncFromServer()
+    {
+        const string label="Cập nhật từ máy chủ";
+        Action? submit=null;
+        string[] before=[];
+        static string[] Messages(Element[] view) => view
+            .Where(x=>x.ControlType==ControlType.Text)
+            .Select(x=>Exact(Label(x))).Where(SyncEvidence.IsSuccess).ToArray();
+        bool Prepare()
+        {
+            try { return ReadButton(); }
+            catch(Exception ex) when(SyncEvidence.Stale(ex)) { return false; }
+        }
+        bool ReadButton()
+        {
+            var view=View();
+            RejectErrors(view);
+            if(!Workspace(view)) return false;
+            var button=ActionFor(view,label);
+            if(button==null || !button.Patterns.Invoke.IsSupported) return false;
+            before=Messages(view);
+            var pattern=button.Patterns.Invoke.Pattern;
+            submit=()=>pattern.Invoke();
+            return true;
+        }
+        Wait(Prepare,"nút Cập nhật từ máy chủ sẵn sàng");
+        token.ThrowIfCancellationRequested();
+        try { submit!(); }
+        catch(Exception ex) when(SyncEvidence.Stale(ex))
+        {
+            Step("Nút cập nhật đã thay đổi · chờ kết quả, không bấm lại");
+        }
+        Until(v=>Workspace(v) && SyncEvidence.HasNew(before,Messages(v)),
+            "thông báo cập nhật mới (chưa xác nhận đồng bộ, không bấm lại)",300);
+    }
     void ExecuteAndObserve(Entry e, string action, string description, params string[] success)
     {
         Until(v => ActionFor(v,action) != null,action);
@@ -175,19 +210,14 @@ internal sealed partial class Session
         if (Convert.ToHexString(SHA256.HashData(source)) != e.Hash) throw new Issue("Excel đã thay đổi. Chọn lại danh sách.");
         if (e.Warning!="") Ask($"{e.UnitLabel}\n{e.Warning}\nĐã kiểm tra các cảnh báo và muốn tiếp tục?");
         Attach();
-        if (Workspace(View()))
-            Step("Đã ở màn hình làm việc · bỏ qua đăng nhập");
-        else
-        {
-            Step("Đăng nhập");
-            Login(e,e.Secret);
-            Until(v=>Workspace(v),"màn hình làm việc sau khi đăng nhập");
-        }
+        Step("Đăng nhập");
+        Login(e,e.Secret);
+        Until(v=>Workspace(v),"màn hình làm việc sau khi đăng nhập");
         Step("Đồng bộ dữ liệu");
         Execute(e,"Đồng bộ dữ liệu");
         Step("Cập nhật từ máy chủ");
-        ExecuteAndObserve(e,"Cập nhật từ máy chủ","kết quả cập nhật từ máy chủ",
-            "Cập nhật từ máy chủ thành công","Đã cập nhật từ máy chủ","Đồng bộ thành công");
+        SyncFromServer();
+        Step("Mở Nhập 09 biểu");
         Execute(e,"Nhập 09 biểu");
         Until(v=>Tab(v,"D2")!=null,"danh sách biểu");
         var tabs = Guard(e).Where(x=>x.ControlType==ControlType.TabItem).Select(Label).Reverse().ToArray();
