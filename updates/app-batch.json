@@ -1,6 +1,6 @@
 {
-  "version": "0.3.4",
-  "installerUrl": "https://github.com/thanh271006/VTVL-Tools-Updates/releases/download/v0.3.4/VTVLAppBatchTool-Setup.exe",
-  "sha256": "93eb9c14774696274978a0be7953f93c32f1218d53c73f3546d89eb0983668ff",
+  "version": "0.3.5",
+  "installerUrl": "https://github.com/thanh271006/VTVL-Tools-Updates/releases/download/v0.3.5/VTVLAppBatchTool-Setup.exe",
+  "sha256": "199414b3bb641297d4374b9e85541dec596b4677e9e8aae2d9cb860f7fb959ce",
   "notes": "Tìm lại nút cập nhật khi giao diện thay đổi, không bấm lặp và phân biệt kết quả đồng bộ cũ."
 }

@@ -5,7 +5,7 @@ Unicode True
   !error "Use the per-application .nsi entry point; shared installation is unsafe."
 !endif
 !if "${APP}" == "VTVLAppBatchTool"
-!define VERSION "0.3.4"
+!define VERSION "0.3.5"
 !else
 !define VERSION "0.2.9"
 !endif
