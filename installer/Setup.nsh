@@ -4,7 +4,7 @@ Unicode True
 !if "${FOLDER}" == "VTVL Tools"
   !error "Use the per-application .nsi entry point; shared installation is unsafe."
 !endif
-!define VERSION "0.2.8"
+!define VERSION "0.2.9"
 !define DIST "..\artifacts\${VERSION}"
 Name "VTVL – ${TITLE}"
 OutFile "${DIST}\${APP}-Setup.exe"
