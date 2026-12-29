@@ -1,6 +1,6 @@
 {
-  "version": "0.2.2",
-  "installerUrl": "https://github.com/thanh271006/VTVL-Tools-Updates/releases/download/v0.2.2/VTVLAppBatchTool-Setup.exe",
-  "sha256": "0cf7500ff6c4c74391d17fd110ba9bc8647d84f785f24677bbe149d5d3a5f561",
-  "notes": "Bỏ đối chiếu tên đơn vị giữa danh sách, A1, D1 và màn hình nhập liệu. Vẫn kiểm tra tài khoản, mã đơn vị và kỳ kê khai. Nếu đang dùng 0.1.10, đóng cả hai ứng dụng và chạy trực tiếp bộ cài mới từ GitHub Releases để tránh khóa tệp."
+  "version": "0.2.3",
+  "installerUrl": "https://github.com/thanh271006/VTVL-Tools-Updates/releases/download/v0.2.3/VTVLAppBatchTool-Setup.exe",
+  "sha256": "abf06c26273b2c9a2a9df98d5e93752de332fcf7e981a68e181fae7775513222",
+  "notes": "Thêm nút Kiểm tra cửa sổ để nhận diện màn đăng nhập Kê khai VTVL mà không cần Excel hoặc mật khẩu. Đóng cả hai công cụ trước khi cài. Nếu đang dùng 0.1.10, tải và chạy bộ cài trực tiếp từ GitHub Releases."
 }

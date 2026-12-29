@@ -24,6 +24,21 @@ List<Entry> Read(string csv,bool batch=false)
 }
 try
 {
+    var target=new LoginWindow(1,24,100,"/apps/official.exe",false,false);
+    var browser=target with { KnownTitle=true, File="/apps/chrome.exe" };
+    Assert(LoginWindow.Recognizes("Kê khai VTVL".Normalize(System.Text.NormalizationForm.FormD)) &&
+        LoginWindow.Recognizes(LoginWindow.Heading),"app caption and banner recognized");
+    Reject(()=>LoginWindow.Select([browser,target],null),"no browser or unknown automatic selection");
+    Assert(LoginWindow.Select([browser,target],target.File.ToUpperInvariant())==target,"selected app with custom caption");
+    Reject(()=>LoginWindow.Select([target with {KnownTitle=true}],"/other/official.exe"),"never fall back to another path");
+    Reject(()=>LoginWindow.Select([target,target with {Handle=2}],target.File),"two windows");
+    Reject(()=>LoginWindow.Select([target with {Minimized=true}],target.File),"minimized");
+    target.CheckLogin(true,2,1,1,0,true,true);
+    Reject(()=>target.CheckLogin(false,2,1,1,0,true,true),"anonymous login form");
+    Reject(()=>target.CheckLogin(true,2,1,1,1,true,true),"mixed process form");
+    Reject(()=>target.CheckLogin(true,2,0,1,0,true,true),"no password field");
+    Reject(()=>target.CheckLogin(true,2,1,1,0,false,true),"read-only fields");
+    Reject(()=>target.CheckLogin(true,2,1,1,0,true,false),"unsupported login button");
     const string header="unit_code,username,temporary_password,new_password\n";
     var csv=header+"001,\"a,b\",  temp x  ,test1\n";
     var row=Read(csv).Single();

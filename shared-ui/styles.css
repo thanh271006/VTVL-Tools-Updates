@@ -170,6 +170,9 @@ main,.input-card,.work-grid,.log-card,.results-card,.input-grid{min-width:0;grid
 .button.large{padding:0 12px}
 }
 #direct{margin-top:16px;min-width:0}
+.window-check{display:flex;align-items:center;flex-wrap:wrap;gap:8px 16px;margin-top:16px;color:var(--muted)}
+#windowNote{flex:1 1 280px;overflow-wrap:anywhere}
+#windowNote.bad{color:#9f1239}#windowNote.ok{color:#047857}
 .dossier-summary{display:flex;gap:16px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:16px;border:1px solid #dbe5f1;border-radius:12px;background:#f8fafc;overflow-wrap:anywhere}
 .dossier-summary h2{margin:4px 0}.caption,#transferNote,#directCheck{font-size:13px;color:var(--muted)}
 .detail{display:flex;gap:6px 16px;flex-wrap:wrap;color:#334155;font-variant-numeric:tabular-nums}

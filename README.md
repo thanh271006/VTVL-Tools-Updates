@@ -1,9 +1,11 @@
-# VTVL 0.2.2 · Bản thử có giám sát
+# VTVL Windows 0.2.3 · Bản thử có giám sát
 
-[Tải trọn bộ Windows và Chrome](https://github.com/thanh271006/VTVL-Tools-Updates/releases/download/v0.2.2/VTVL-Tools-0.2.2.zip) · [Bản phát hành và SHA-256](https://github.com/thanh271006/VTVL-Tools-Updates/releases/tag/v0.2.2)
+[Tải hai ứng dụng Windows](https://github.com/thanh271006/VTVL-Tools-Updates/releases/download/v0.2.3/VTVL-0.2.3-Windows.zip) · [Đổi mật khẩu](https://github.com/thanh271006/VTVL-Tools-Updates/releases/download/v0.2.3/PasswordResetTool-Setup.exe) · [Xử lý hồ sơ](https://github.com/thanh271006/VTVL-Tools-Updates/releases/download/v0.2.3/VTVLAppBatchTool-Setup.exe) · [Tiện ích Chrome 0.2.2](https://github.com/thanh271006/VTVL-Tools-Updates/releases/download/v0.2.2/VTVLWebAssistant-0.2.2.zip)
 
-Tên đơn vị là thông tin hiển thị, có thể bỏ trống hoặc bỏ cột. Tài khoản kê khai, mã đơn vị và kỳ vẫn được đối chiếu khi xử lý hồ sơ. Tiện ích Chrome không dùng tên để phân biệt các dòng trùng mã.
+Bản Windows 0.2.3 bổ sung **Kiểm tra cửa sổ** cho cả hai ứng dụng. Mở Kê khai VTVL ở màn hình đăng nhập, bấm **Kiểm tra cửa sổ**, chọn lối tắt của phần mềm và xác nhận đúng đường dẫn. Bước này không cần chọn Excel, không nhập mật khẩu và không đăng nhập. Xem kết quả cạnh nút hoặc trong **Nhật ký chi tiết**.
 
-[Hướng dẫn sử dụng](docs/TOOLS.md) · [Kiểm tra bản 0.2.2](docs/QA-0.2.2.md)
+Tên đơn vị vẫn chỉ dùng để hiển thị. Khi xử lý hồ sơ, ứng dụng đối chiếu tài khoản kê khai, mã đơn vị và kỳ.
 
-Hai ứng dụng cần Windows x64 và Microsoft Edge WebView2 Runtime. Đóng cả hai ứng dụng trước khi chạy bộ cài. Với bản 0.1.10, tải và chạy trực tiếp bộ cài mới để tránh khóa tệp. Trên Chrome, giải nén tiện ích và nạp lại. Chưa nghiệm thu đầu cuối trên Windows và cổng thật.
+[Hướng dẫn sử dụng](docs/TOOLS.md) · [Bản phát hành và SHA-256](https://github.com/thanh271006/VTVL-Tools-Updates/releases/tag/v0.2.3)
+
+Hai ứng dụng cần Windows x64 và Microsoft Edge WebView2 Runtime. Đóng cả hai ứng dụng trước khi chạy bộ cài. Với bản 0.1.10, tải và chạy trực tiếp bộ cài mới để tránh khóa tệp. Chưa nghiệm thu đầu cuối trên Windows và cổng thật.

@@ -19,6 +19,16 @@ const out='artifacts/qa-work';
   });
   await page.goto(file('shared-ui/index.html')+'?mode='+mode);
   assert(await page.isDisabled('#start'));
+  await page.evaluate(()=>deliver('state',{busy:false,loaded:false}));
+  await page.click('#checkWindow');
+  assert.deepEqual(await page.evaluate(()=>sent.at(-1)),{type:'checkWindow'});
+  await page.evaluate(()=>{
+    deliver('windowCheck',{ok:false,message:'Chưa nhận diện đúng màn đăng nhập.'});
+    deliver('state',{busy:false,loaded:true,needsCheck:true});
+  });
+  assert(await page.isDisabled('#start'));
+  assert.equal(await page.innerText('#windowNote'),'Chưa nhận diện đúng màn đăng nhập.');
+  await page.evaluate(()=>deliver('windowCheck',{ok:true,message:'Đã nhận diện 2 ô nhập và nút Đăng nhập. Chưa nhập dữ liệu. Giữ nguyên cửa sổ này.'}));
   await page.evaluate(mode=>{
     deliver('state',{busy:false,loaded:true,needsPassword:mode==='password',version:'0.2.2'});
     deliver('file',{name:'Danh sách thử nghiệm.csv',count:2});
@@ -35,6 +45,7 @@ const out='artifacts/qa-work';
     deliver('status',{text:'Đang xử lý',tone:'busy'});
   });
   assert(await page.isDisabled('#chooseFile') && await page.isDisabled('#start') && await page.isEnabled('#stop'));
+  assert(await page.isDisabled('#checkWindow'));
   await page.click('#stop');
   assert.equal(await page.evaluate(()=>sent.at(-1).type),'stop');
   await page.evaluate(()=>{
@@ -76,6 +87,11 @@ const out='artifacts/qa-work';
     assert(await page.isHidden('#reviewBox'));
     assert(await page.isEnabled('#start'));
     assert.equal(await page.innerText('#unitTitle'),'Hồ sơ đơn vị');
+    await page.evaluate(()=>deliver('state',{busy:false,loaded:true,needsCheck:true}));
+    assert(await page.isDisabled('#start'));
+    assert.match(await page.innerText('#directCheck'),/kiểm tra lại cửa sổ/);
+    await page.evaluate(()=>deliver('state',{busy:false,loaded:true,needsCheck:false}));
+    assert(await page.isEnabled('#start'));
     await page.click('#copyWeb');
     assert.deepEqual(await page.evaluate(()=>sent.at(-1)),{type:'copyWeb',unitCode:'CP-T01X00000.00.U001'});
     for(const width of [390,540,800,1024,1440]) {

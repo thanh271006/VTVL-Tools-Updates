@@ -1,10 +1,12 @@
-# Hướng dẫn VTVL 0.2.2
+# Hướng dẫn VTVL · Windows 0.2.3 và Chrome 0.2.2
 
 Tên đơn vị không bắt buộc. Không cần thêm cột tên vào mẫu mới hoặc xóa cột tên trong mẫu cũ. Tên hiển thị không quyết định hồ sơ nào được xử lý. Nếu dùng Excel, giữ hàng tiêu đề và nhập dữ liệu từ dòng 2.
 
-Đóng các ứng dụng cũ và chạy từng bộ cài Windows. Đối với Chrome, giải nén ZIP của tiện ích rồi nạp lại. Thử trước với một tài khoản trong môi trường kiểm thử.
+Đóng các ứng dụng cũ và chạy từng bộ cài Windows. Nếu đang dùng Chrome 0.2.2, không cần cài lại tiện ích. Thử trước với một tài khoản trong môi trường kiểm thử.
 
-# Đổi mật khẩu · 0.2.2
+# Đổi mật khẩu · 0.2.3
+
+Trước khi chọn dữ liệu, mở một cửa sổ Kê khai VTVL ở màn đăng nhập. Giữ cửa sổ đó hiển thị. Trong công cụ, bấm **Kiểm tra cửa sổ** → chọn lối tắt **Kê khai VTVL** trên màn hình nền (hoặc tệp .exe chính thức đang chạy). Kiểm tra đường dẫn trước khi xác nhận. Không chọn trình duyệt, bộ cài hay chính công cụ. Bước này chỉ kiểm tra, không cần tệp hoặc mật khẩu. Khi thấy thông báo nhận diện đủ 2 ô nhập và nút Đăng nhập, giữ nguyên cửa sổ và chuyển sang chọn tệp. Nếu bị dừng, xem số ô và nút nhận diện được trong Nhật ký chi tiết. Nếu khởi động lại ứng dụng kê khai, kiểm tra lại cửa sổ.
 
 Windows x64 · Cần Microsoft Edge WebView2 Runtime và phần mềm nhập liệu riêng. Bản thử có giám sát, chưa nghiệm thu trên Windows thật. Chỉ dùng dữ liệu thử và môi trường được cấp quyền.
 
@@ -16,8 +18,9 @@ Dùng accounts-template.csv. Không cần mã hoặc tên đơn vị để đổ
 
 Chỉ xử lý màn bắt buộc đổi có đủ nhãn và định danh. Nếu đã lưu nhưng chưa xác minh, kiểm tra trực tiếp, không thử lặp mật khẩu cũ. Khi thành công, cập nhật danh sách hồ sơ riêng bằng mật khẩu hiện hành. Nhật ký CSV và JSONL: %LOCALAPPDATA%\VTVLPasswordResetTool\logs.
 
+# Xử lý hồ sơ · 0.2.3
 
-# Xử lý hồ sơ · 0.2.2
+Trước khi chọn dữ liệu, mở một cửa sổ Kê khai VTVL ở màn đăng nhập. Giữ cửa sổ đó hiển thị. Trong công cụ, bấm **Kiểm tra cửa sổ** → chọn lối tắt **Kê khai VTVL** trên màn hình nền (hoặc tệp .exe chính thức đang chạy). Kiểm tra đường dẫn trước khi xác nhận. Không chọn trình duyệt, bộ cài hay chính công cụ. Bước này chỉ kiểm tra, không cần tệp hoặc mật khẩu. Khi thấy thông báo nhận diện đủ 2 ô nhập và nút Đăng nhập, giữ nguyên cửa sổ và chuyển sang chọn tệp. Nếu bị dừng, xem số ô và nút nhận diện được trong Nhật ký chi tiết. Nếu khởi động lại ứng dụng kê khai, kiểm tra lại cửa sổ.
 
 Windows x64 · Cần Microsoft Edge WebView2 Runtime và phần mềm nhập liệu riêng. Bản thử có giám sát, chưa nghiệm thu trên Windows thật. Chỉ dùng dữ liệu thử và môi trường được cấp quyền.
 
@@ -38,7 +41,6 @@ Danh sách: CSV UTF-8 phân tách bằng dấu phẩy, hoặc XLSX/XLSM với đ
 Dùng app-batch-template.csv: unit_code, username, password hiện hành, input_file, period bắt buộc. Có thể bỏ hẳn cột unit_name; package_code để người vận hành đối chiếu. Mỗi dòng dùng một tài khoản, mã và tệp XLSX riêng. Đường dẫn tương đối tính từ thư mục danh sách. Với mẫu nghiệp vụ, mã lấy từ tên tệp; kỳ trong A1 phải khớp danh sách. Với mẫu cũ không có trang nghiệp vụ, cần các ô khớp mã đơn vị và kỳ. Đây là bước sàng lọc, không chứng minh tệp có đúng 09 biểu.
 
 Trước khi bắt đầu: hồ sơ đã được trả lại trên web, đúng kỳ, đã sao lưu và có cách khôi phục. Đối chiếu lại sau đồng bộ. Chỉ xác nhận xóa khi đúng thứ tự, giữ B2 tổng hợp. Kiểm tra đủ biểu và cảnh báo trước kết chuyển. Nếu ứng dụng hiện hộp xác nhận riêng, đọc kỹ và xử lý tại đó; công cụ không tự bấm Đồng ý. Xác nhận trước giao nộp và khi đối chiếu mã tra cứu mới. Dừng nếu không đọc được bằng chứng. Không gửi lại khi chưa xem lịch sử. Nhật ký CSV và JSONL: %LOCALAPPDATA%\VTVLAppBatchTool\logs.
-
 
 # Trợ lý web VTVL · 0.2.2
 

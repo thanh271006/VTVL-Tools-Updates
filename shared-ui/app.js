@@ -31,6 +31,7 @@
       $(id).disabled = state.busy || !state.loaded;
     let note = '', bad = false;
     if (!state.loaded) note = 'Chọn lại tệp nếu cần thực hiện một lượt mới.';
+    else if (state.needsCheck) note = state.canStop ? 'Đang kiểm tra cửa sổ, chưa chạy hồ sơ.' : 'Cần kiểm tra lại cửa sổ Kê khai VTVL.';
     else if (state.canStop) note = 'Đang xử lý hồ sơ đã đối chiếu.';
     else if (!same) {
       bad = !!code;
@@ -48,15 +49,15 @@
     const password = !batch && state.needsPassword;
     pass.closest('.field').hidden = !password;
     $('input-grid').classList.toggle('batch',!password);
-    for (const id of ['chooseFile','update','togglePassword','password']) $(id).disabled = state.busy;
+    for (const id of ['chooseFile','checkWindow','update','togglePassword','password']) $(id).disabled = state.busy;
     $('stop').disabled = !state.canStop;
-    $('start').disabled = state.busy || !state.loaded || (password && !pass.value.trim());
+    $('start').disabled = state.busy || !!state.needsCheck || !state.loaded || (password && !pass.value.trim());
     if (dossier) {
       const valid = checkDossier();
-      $('start').disabled = state.busy || !state.loaded || !valid;
+      $('start').disabled = state.busy || !!state.needsCheck || !state.loaded || !valid;
     }
     $('export').disabled = state.busy || !state.hasReport;
-    text('startLabel',state.canStop ? 'Đang xử lý…' : 'Bắt đầu xử lý');
+    text('startLabel',state.canStop && !state.needsCheck ? 'Đang xử lý…' : 'Bắt đầu xử lý');
     document.querySelector('.recording').textContent = state.canStop ? 'Đang ghi' : 'Nhật ký';
     document.querySelector('.input-card').setAttribute('aria-busy',String(!!state.busy));
     if (state.version) text('topSubtitle','Phiên bản '+state.version+' · Theo dõi theo từng dòng');
@@ -69,7 +70,7 @@
   pass.oninput = update;
   for (const id of ['unitCode','unitUser','unitPassword','reviewed']) $(id).oninput=update;
   $('copyWeb').onclick = () => send('copyWeb',{unitCode:$('unitCode').value.trim()});
-  for (const id of ['chooseFile','update','export','stop']) $(id).onclick = () => send(id);
+  for (const id of ['chooseFile','checkWindow','update','export','stop']) $(id).onclick = () => send(id);
   $('start').onclick = () => {
     if ($('start').disabled) return;
     $('start').disabled = true;
@@ -106,6 +107,10 @@
   function receive({data:{type,data}}) {
     text('lastUpdate','Cập nhật: '+new Date().toLocaleTimeString('vi-VN'));
     if (type==='state') { state=data; update(); }
+    if (type==='windowCheck') {
+      text('windowNote',data.message);
+      $('windowNote').className=data.ok?'ok':'bad';
+    }
     if (type==='status') {
       $('status').className='status '+data.tone;
       $('status').replaceChildren(document.createElement('i'),data.text);

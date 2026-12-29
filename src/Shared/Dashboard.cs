@@ -17,6 +17,8 @@ internal sealed class Dashboard : Form
     bool busy, updating, ready;
     List<Entry> list = [];
     Dossier? dossier, preview;
+    LoginWindow? checkedWindow;
+    bool needsCheck;
     Audit? report;
     string inputPath="", inputHash="";
     public Dashboard()
@@ -75,7 +77,7 @@ internal sealed class Dashboard : Form
     }
     void Status(string text,string tone="ready") => Post("status",new {text,tone});
     void Log(string line) => Post("log",new {text=$"[{DateTime.Now:HH:mm:ss}] {line}"});
-    void State() => Post("state",new {busy,canStop=running is { IsCancellationRequested:false },
+    void State() => Post("state",new {busy,needsCheck,canStop=running is { IsCancellationRequested:false },
         loaded=list.Count>0 || dossier!=null,hasReport=report!=null,needsPassword=!Tool.Batch && list.Count==1 && list[0].NewSecret=="",version});
     void Stop()
     {
@@ -108,8 +110,10 @@ internal sealed class Dashboard : Form
             State();
             switch (type)
             {
+                case "checkWindow": await CheckWindow(); break;
                 case "chooseFile": await Browse(); break;
                 case "start":
+                    if (needsCheck) throw new Issue("Kiểm tra lại cửa sổ Kê khai VTVL trước khi chạy.");
                     string Input(string key) => root.TryGetProperty(key,out var value) && value.ValueKind==JsonValueKind.String ? value.GetString()??"" : "";
                     if (Tool.Batch && dossier is { } current)
                     {
@@ -147,6 +151,51 @@ internal sealed class Dashboard : Form
             busy=false;
             if (!IsDisposed) State();
         }
+    }
+    async Task CheckWindow()
+    {
+        using var dlg = new OpenFileDialog {
+            Title="Chọn lối tắt Kê khai VTVL hoặc tệp chương trình đang mở",
+            InitialDirectory=Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory),
+            Filter="Ứng dụng Windows (*.exe)|*.exe", DereferenceLinks=true,CheckFileExists=true
+        };
+        if (dlg.ShowDialog(this)!=DialogResult.OK) return;
+        checkedWindow=null;
+        needsCheck=true;
+        var path=dlg.FileName;
+        using var cts=new CancellationTokenSource();
+        running=cts;
+        Status("Đang kiểm tra cửa sổ","busy");
+        State();
+        string message;
+        try
+        {
+            if (!path.EndsWith(".exe",StringComparison.OrdinalIgnoreCase) || LoginWindow.Excluded(path))
+                throw new Issue("Chọn đúng lối tắt Kê khai VTVL hoặc tệp .exe của phần mềm nhập liệu.");
+            using var gate=new Semaphore(1,1,@"Local\VTVL-Tools-Work");
+            if (!gate.WaitOne(0)) throw new Issue("Một công cụ VTVL khác đang chạy.");
+            try
+            {
+                var match=await Task.Run(()=>{
+                    using var session=new Session(cts.Token,Log,Confirm);
+                    return session.InspectLogin(path);
+                });
+                cts.Token.ThrowIfCancellationRequested();
+                checkedWindow=match;
+                needsCheck=false;
+                message="Đã nhận diện 2 ô nhập và nút Đăng nhập. Chưa nhập dữ liệu. Giữ nguyên cửa sổ này.";
+                Status("Đã nhận diện cửa sổ");
+            }
+            finally { gate.Release(); }
+        }
+        catch(Exception ex)
+        {
+            message=Error(ex);
+            Status("Cần kiểm tra cửa sổ","bad");
+        }
+        finally { running=null; }
+        Post("windowCheck",new {ok=!needsCheck,message});
+        Log(message);
     }
     static string Digest(Stream file)
     {
@@ -240,7 +289,7 @@ internal sealed class Dashboard : Form
                 Log($"Dòng {entry.Row} · {entry.Code} · {step}");
                 Post("metrics",new {metricCurrent=$"{done+1}/{list.Count}",metricCurrentNote=$"{entry.Code} · {step}"});
             }
-            using var session = new Session(token, Progress, Confirm);
+            using var session = new Session(token, Progress, Confirm, checkedWindow);
             try
             {
                 Progress(step);

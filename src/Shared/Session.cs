@@ -8,10 +8,11 @@ using static VTVL.Tools.Evidence;
 namespace VTVL.Tools;
 
 // Only inspect the operator-confirmed local process. Never use global keyboard/mouse events.
-internal sealed partial class Session(CancellationToken token, Action<string> progress, Func<string,bool> consent) : IDisposable
+internal sealed partial class Session(CancellationToken token, Action<string> progress, Func<string,bool> consent,
+    LoginWindow? selected = null) : IDisposable
 {
     readonly UIA3Automation api = new();
-    Window window = null!;
+    Element window = null!;
     int pid;
     public string Receipt { get; private set; } = "";
     public void Dispose() => api.Dispose();
@@ -105,23 +106,32 @@ internal sealed partial class Session(CancellationToken token, Action<string> pr
             throw new Issue("Không thể điền an toàn qua trường nhập liệu.");
         field.Patterns.Value.Pattern.SetValue(text);
     }
-    void Attach()
+    internal LoginWindow InspectLogin(string? path)
     {
         Step("Kiểm tra cửa sổ nhập liệu");
-        if (pid == 0)
-        {
-            var windows = api.GetDesktop().FindAllChildren(cf=>cf.ByControlType(ControlType.Window));
-            window = (Unique(windows.Where(w => Visible(w) && Exact(Label(w)).StartsWith("HỆ THỐNG NHẬP LIỆU",StringComparison.Ordinal)),
-                "HỆ THỐNG NHẬP LIỆU") ?? throw new Issue("Mở đúng một cửa sổ HỆ THỐNG NHẬP LIỆU tại màn hình đăng nhập.")).AsWindow();
-            pid = window.Properties.ProcessId.Value;
-            using var process = Process.GetProcessById(pid);
-            var file = process.MainModule?.FileName;
-            if (string.IsNullOrEmpty(file)) throw new Issue("Không đọc được đường dẫn ứng dụng.");
-            Ask($"Đối chiếu đường dẫn với phần mềm nhập liệu chính thức:\n\n{file}\n\nChỉ tiếp tục nếu đúng ứng dụng và đúng môi trường đã được phép xử lý.");
-        }
+        var match = WindowLocator.Locate(path);
+        if (selected != null && match != selected)
+            throw new Issue("Cửa sổ đã thay đổi từ lần kiểm tra trước. Bấm Kiểm tra cửa sổ để chọn lại.");
+        Ask($"Đối chiếu đường dẫn với phần mềm Kê khai VTVL chính thức:\n\n{match.File}\n\nChỉ tiếp tục nếu đúng ứng dụng và đúng môi trường đã được phép xử lý.");
+        if (match != WindowLocator.Locate(path))
+            throw new Issue("Cửa sổ thay đổi trong khi xác nhận. Kiểm tra lại từ đầu.");
+        pid = match.Pid;
+        window = api.FromHandle(match.Handle);
         Check(window);
-        if (!LoginPage(View())) throw new Issue("Chưa ở màn đăng nhập duy nhất. Đăng xuất phiên cũ trước khi chạy.");
+        Step(match.KnownTitle ? "Kiểm tra màn đăng nhập · khớp tiêu đề" : "Kiểm tra màn đăng nhập · khớp đường dẫn, tiêu đề khác");
+        var all = window.FindAllDescendants().Where(Visible).ToArray();
+        var view = all.Where(x=>x.Properties.ProcessId.ValueOrDefault==pid).ToArray();
+        if (Workspace(view)) throw new Issue("Đã ở trang làm việc. Đăng xuất Kê khai VTVL và giữ màn hình đăng nhập.");
+        var edits = Edits(view);
+        var login = ActionFor(view,"Đăng nhập","Login");
+        match.CheckLogin(Has(view,LoginWindow.Heading,"Đổi địa chỉ máy chủ"),
+            edits.Length,edits.Count(e=>e.Properties.IsPassword.ValueOrDefault),login==null ? 0 : 1,
+            Edits(all).Length-edits.Length,
+            edits.All(e=>e.Patterns.Value.IsSupported && !e.Patterns.Value.Pattern.IsReadOnly),
+            login!=null && login.Patterns.Invoke.IsSupported);
+        return match;
     }
+    void Attach() => InspectLogin(selected?.File);
     void Login(Entry e, string password)
     {
         var view = View();
