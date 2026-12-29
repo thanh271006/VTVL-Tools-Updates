@@ -1,8 +1,8 @@
-# Xử lý hồ sơ · 0.3.0
+# Xử lý hồ sơ · 0.3.1
 
-Tool xử lý theo từng dòng độc lập: một đơn vị lỗi được ghi vào nhật ký rồi tự chuyển sang đơn vị tiếp theo, không làm mất các dòng còn lại. Sau lượt chạy, dùng nhật ký CSV/JSONL để chọn lại riêng các dòng lỗi.
+Chọn thư mục tổng để quét các thư mục con trực tiếp. Mỗi thư mục gồm một hồ sơ XLSX 09 biểu và một Excel tài khoản. Đặt tiêu đề Tài khoản hoặc username ở đầu cột, bên dưới là hai dòng tài khoản kekhai_ và pheduyet_. Không cần cột mật khẩu. Chọn từng đơn vị trong danh sách. Thư mục lỗi hiện lý do ngay trong danh sách.
 
-Nếu ô nhập thuộc tiến trình khác, công cụ dừng trước khi điền dữ liệu. Hãy sử dụng chức năng chính thức trong Kê khai VTVL để thao tác thủ công. Không gửi mật khẩu hoặc tệp tài khoản khi báo lỗi.
+Mở cổng Bí thư bằng Chrome, chọn tài khoản được gợi ý trong trình quản lý mật khẩu Chrome. Tự thao tác trên cổng, không cần tiện ích. Nhập mật khẩu kê khai trong ứng dụng cho từng hồ sơ. Có thể chọn tệp danh sách như trước.
 
 Trước khi chọn dữ liệu, mở một cửa sổ Kê khai VTVL ở màn đăng nhập. Giữ cửa sổ đó hiển thị. Trong công cụ, bấm **Kiểm tra cửa sổ** → chọn lối tắt **Kê khai VTVL** trên màn hình nền (hoặc tệp .exe chính thức đang chạy). Kiểm tra đường dẫn trước khi xác nhận. Không chọn trình duyệt, bộ cài hay chính công cụ. Bước này chỉ kiểm tra, không cần tệp hoặc mật khẩu. Khi thấy thông báo nhận diện đủ 2 ô nhập và nút Đăng nhập, giữ nguyên cửa sổ và chuyển sang chọn tệp. Nếu bị dừng, xem số ô và nút nhận diện được trong Nhật ký chi tiết. Nếu khởi động lại ứng dụng kê khai, kiểm tra lại cửa sổ.
 
@@ -16,7 +16,7 @@ Danh sách: CSV UTF-8 phân tách bằng dấu phẩy, hoặc XLSX/XLSM với đ
 
 1. Chọn tệp XLSX nghiệp vụ có đúng một mã trong tên tệp, ví dụ Ha_Noi_CP-T01X00000.00.U001_Don_vi.xlsx. Không cần CSV. Hỗ trợ cấu trúc mẫu 9 biểu và trang DU_BAO_5_NAM. Nếu báo thiếu trang hoặc nhãn, kiểm tra mẫu, không tự đổi tên hoặc thêm mã vào ô bất kỳ để vượt kiểm tra.
 2. Đối chiếu mã đơn vị với nguồn bàn giao và kỳ ở cột E biểu A1. Tên đơn vị chỉ để hiển thị nếu có. Không cần xác nhận khi tên ở A1 và D1 khác nhau.
-3. Trước khi chạy, đăng nhập trên cổng bằng tài khoản Bí thư. Có thể bấm “Sao chép cho Chrome”, mở tiện ích, dán vào “Nhận từ ứng dụng”. Chỉ chuyển mã, tên và kỳ vào biểu mẫu tìm một hồ sơ. Tự kiểm tra nhóm, phiên bản, mã gói, trạng thái và trả hồ sơ trên cổng.
+3. Trước khi chạy, đăng nhập trên cổng bằng tài khoản Bí thư. Bấm “Mở cổng Bí thư · Chrome”, sau đó “Sao chép mã đơn vị” để tìm trên cổng. Chỉ chuyển mã, tên và kỳ vào biểu mẫu tìm một hồ sơ. Tự kiểm tra nhóm, phiên bản, mã gói, trạng thái và trả hồ sơ trên cổng.
 4. Nhập tài khoản kê khai và mật khẩu hiện hành trong ứng dụng, bấm Bắt đầu xử lý. Đối chiếu lại thông tin hiển thị trên phần mềm nhập liệu. Không dùng tài khoản Bí thư trong ứng dụng. Sau khi nộp, kiểm tra lịch sử trước khi phê duyệt trên cổng.
 5. Nếu phải chạy lại, kiểm tra báo cáo và trạng thái thật trước. Chọn lại Excel để bắt đầu lượt mới.
 

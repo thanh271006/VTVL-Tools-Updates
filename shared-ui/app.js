@@ -9,6 +9,10 @@
   let state = { busy: true };
   const text = (id, value) => { $(id).textContent = value ?? '—'; };
   if (batch) {
+    $('batchTools').hidden=false;
+    $('folder').onclick=()=>send('folder');
+    $('portal').onclick=()=>send('portal');
+    $('units').onchange=()=>send('selectUnit',{index:$('units').selectedIndex});
     text('title','Xử lý hồ sơ trên ứng dụng');
     text('description','Đối chiếu đơn vị, đồng bộ, nhập Excel và theo dõi mã tra cứu sau khi giao nộp.');
     text('inputTitle','Chọn hồ sơ hoặc danh sách');
@@ -17,7 +21,7 @@
     text('nameHead','Đơn vị');
     $('metricTotal').previousElementSibling.textContent = 'TỔNG ĐƠN VỊ';
   }
-  text('inputSubtitle', batch ? 'Chọn Excel gốc để xử lý một đơn vị. Nếu chạy nhiều đơn vị, chọn tệp danh sách.' :
+  text('inputSubtitle', batch ? 'Mỗi thư mục con gồm Excel 09 biểu và Excel tài khoản. Chọn đơn vị để xử lý hoặc mở một tệp riêng.' :
     'Cần tài khoản và mật khẩu tạm. Nếu đổi nhiều tài khoản, thêm cột Mật khẩu mới. Không cần tên đơn vị.');
   text('hint',batch ? 'Xác nhận trước khi xóa, kết chuyển và giao nộp. Giữ nguyên B2 tổng hợp.' :
     'Chỉ ghi thành công sau khi xác minh mật khẩu mới và đăng xuất.');
@@ -50,6 +54,7 @@
     pass.closest('.field').hidden = !password;
     $('input-grid').classList.toggle('batch',!password);
     for (const id of ['chooseFile','checkWindow','update','togglePassword','password']) $(id).disabled = state.busy;
+    if(batch) for(const id of ['folder','portal','units']) $(id).disabled=state.busy;
     $('stop').disabled = !state.canStop;
     $('start').disabled = state.busy || !!state.needsCheck || !state.loaded || (password && !pass.value.trim());
     if (dossier) {
@@ -123,22 +128,38 @@
       log.textContent=(log.textContent+data.text+'\n').slice(-24000);
       log.scrollTop=log.scrollHeight;
     }
+    if(type==='folders' && batch){
+      const select=$('units');
+      select.replaceChildren();
+      for(const item of data){
+        const option=document.createElement('option');
+        option.textContent=item.name+(item.error?' — '+item.error:'');
+        option.disabled=!!item.error;
+        select.append(option);
+      }
+      select.selectedIndex=data.findIndex(f=>!f.error);
+      select.hidden=!data.length;
+    }
     if (type==='file') {
       text('fileName',data.name); $('fileName').title=data.name;
       text('fileCount',data.count+' dòng'); metrics({metricTotal:data.count});
     }
     if (type==='dossier' && batch) {
       dossier=data;
+      $('unitCode').value=data.code;
+      if(data.user!==undefined) $('unitUser').value=data.user;
+      text('approver',(data.approver?'Bí thư: '+data.approver+' · ':'')+'Dùng phiên Chrome hoặc chọn tài khoản đã lưu trên cổng.');
       $('direct').hidden=false;
       text('readSummary','9 biểu và dự báo · '+data.rows+' dòng A1');
       text('unitTitle',data.name || 'Hồ sơ đơn vị'); text('readCode',data.code); text('readPeriod','Kỳ: '+data.period);
       text('fileCount','1 hồ sơ'); text('reviewNote',data.warning);
-      text('transferNote','Tên chỉ để tham khảo. Chrome đối chiếu mã đơn vị và kỳ.');
+      text('transferNote','Dán mã đơn vị vào ô tìm kiếm trên cổng.');
       $('reviewBox').hidden=!data.warning;
       update();
     }
-    if (type==='copied') text('transferNote','Đã sao chép thông tin đối chiếu. Mở tiện ích Chrome, dán vào ô “Nhận từ ứng dụng”.');
+    if (type==='copied') text('transferNote','Đã sao chép mã đơn vị.');
     if (type==='clear') {
+      if(batch) text('approver','');
       dossier=null; $('direct').hidden=true;
       for(const id of ['unitUser','unitPassword','unitCode']) $(id).value='';
       $('reviewed').checked=false;

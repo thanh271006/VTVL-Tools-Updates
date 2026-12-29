@@ -114,6 +114,33 @@ try
     Reject(()=>Dossier.CodeFromFile(example+"_"+example),"ambiguous code");
     Reject(()=>Dossier.CodeFromFile(example.Replace("001","0010")),"reject partial file code");
     Assert(Dossier.Detect(xlsx)==null,"keep ordinary list path");
+    var root=Directory.CreateDirectory(Path.Combine(folder,"pairs")).FullName;
+    var unit=Directory.CreateDirectory(Path.Combine(root,"B")).FullName;
+    Directory.CreateDirectory(Path.Combine(root,"A"));
+    using(var wb=new XLWorkbook())
+    {
+        foreach(var (sheet,key) in new[]{("1. A1_NhiemVu","Mã nhiệm vụ"),("2. A2_CongViec","Mã công việc"),("3. B1_KhoiLuong","Mã công việc"),("4. B2_CT_TacDong","Mã công việc"),("6. C1_VTVL","Mã VTVL"),("7. C2_NangLuc","Mã VTVL"),("8. C3_NhuCau","Mã VTVL"),("9. D1_NhanLuc","Mã nguồn lực"),("DU_BAO_5_NAM","Mã VTVL"),("10. D2_PhuongAn","Mã VTVL")})
+        {
+            var tab=wb.AddWorksheet(sheet);
+            tab.Cell("A2").Value="A • "+key;
+            tab.Cell("A3").Value="demo";
+            tab.Cell("E2").Value="E • Kỳ";
+            tab.Cell("E3").Value="01/10/2025–30/09/2026";
+        }
+        wb.SaveAs(Path.Combine(unit,"CP-T01X00000.00.U001.xlsx"));
+    }
+    using(var idsBook=new XLWorkbook())
+    {
+        var tab=idsBook.AddWorksheet("Users");
+        tab.Cell("A1").Value="Tài khoản";
+        tab.Cell("A2").Value="pheduyet_demo";
+        tab.Cell("A3").Value="kekhai_demo";
+        tab.Cell("B2").Value="secret-test";
+        idsBook.SaveAs(Path.Combine(unit,"ids.xlsx"));
+    }
+    var pairs=FolderItem.Scan(root);
+    Assert(pairs.Count==2 && pairs[0].Data==null && pairs[1].Data!=null,"isolate invalid folder");
+    Assert(pairs[1].Approver=="pheduyet_demo" && pairs[1].User=="kekhai_demo" && !pairs[1].ToString().Contains("secret-test"),"separate portal role");
     if(args.Length==1)
     {
         var path=Path.GetFullPath(args[0]);

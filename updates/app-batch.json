@@ -1,6 +1,6 @@
 {
-  "version": "0.3.0",
-  "installerUrl": "https://github.com/thanh271006/VTVL-Tools-Updates/releases/download/v0.3.0/VTVLAppBatchTool-Setup.exe",
-  "sha256": "366e3c053dd1380b5f8f0e982a9472cf415db259a8c9dd574cd861379cef9e62",
+  "version": "0.3.1",
+  "installerUrl": "https://github.com/thanh271006/VTVL-Tools-Updates/releases/download/v0.3.1/VTVLAppBatchTool-Setup.exe",
+  "sha256": "f014f7726fd93e6b9838ab0c404f5e5db13d38c662750b674924c0630d75fd6e",
   "notes": "Điền tài khoản và mật khẩu liên tiếp, bỏ đối chiếu đọc lại tên tài khoản."
 }
