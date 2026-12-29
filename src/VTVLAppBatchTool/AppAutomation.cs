@@ -175,9 +175,14 @@ internal sealed partial class Session
         if (Convert.ToHexString(SHA256.HashData(source)) != e.Hash) throw new Issue("Excel đã thay đổi. Chọn lại danh sách.");
         if (e.Warning!="") Ask($"{e.UnitLabel}\n{e.Warning}\nĐã kiểm tra các cảnh báo và muốn tiếp tục?");
         Attach();
-        Step("Đăng nhập và xác minh đơn vị");
-        Login(e,e.Secret);
-        Until(v=>Workspace(v),"màn hình làm việc sau khi đăng nhập");
+        if (Workspace(View()))
+            Step("Đã ở màn hình làm việc · bỏ qua đăng nhập");
+        else
+        {
+            Step("Đăng nhập");
+            Login(e,e.Secret);
+            Until(v=>Workspace(v),"màn hình làm việc sau khi đăng nhập");
+        }
         Step("Đồng bộ dữ liệu");
         Execute(e,"Đồng bộ dữ liệu");
         Step("Cập nhật từ máy chủ");
