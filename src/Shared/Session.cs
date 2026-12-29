@@ -51,14 +51,14 @@ internal sealed partial class Session(CancellationToken token, Action<string> pr
     void Check(Element e)
     {
         token.ThrowIfCancellationRequested();
-        if (!AllowedProcess(e.Properties.ProcessId.ValueOrDefault) || !Visible(e) || !e.IsEnabled)
+        if (!Visible(e) || !e.IsEnabled)
             throw new Issue("Tiến trình hoặc điều khiển đã thay đổi. Kiểm tra phiên đang mở.");
     }
     Element[] View()
     {
         token.ThrowIfCancellationRequested();
         if (window.Properties.ProcessId.ValueOrDefault != pid) throw new Issue("Cửa sổ nhập liệu đã thay đổi.");
-        return window.FindAllDescendants().Where(e => AllowedProcess(e.Properties.ProcessId.ValueOrDefault) && Visible(e)).ToArray();
+        return window.FindAllDescendants().Where(Visible).ToArray();
     }
     bool AllowedProcess(int value) => value == pid || (value > 0 && IsWebViewDescendant(value,pid) && IsWebView(value));
     static bool IsWebView(int value) { try { using var p=Process.GetProcessById(value); return p.ProcessName.Equals("msedgewebview2",StringComparison.OrdinalIgnoreCase); } catch { return false; } }
@@ -155,7 +155,7 @@ internal sealed partial class Session(CancellationToken token, Action<string> pr
         }
         if (match != WindowLocator.Locate(path))
             throw new Issue("Cửa sổ thay đổi khi đọc giao diện. Kiểm tra lại từ đầu.");
-        var view = all.Where(x=>x.Properties.ProcessId.ValueOrDefault==pid).ToArray();
+        var view = all;
         if (selected == null && path != null)
         {
             foreach (var group in Edits(all).GroupBy(x=>x.Properties.ProcessId.ValueOrDefault))
