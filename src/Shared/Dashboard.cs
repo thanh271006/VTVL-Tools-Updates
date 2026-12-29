@@ -213,6 +213,15 @@ internal sealed class Dashboard : Form
     }
     async Task Browse()
     {
+        if (Tool.Batch)
+        {
+            using var folder = new FolderBrowserDialog { Description = "Chọn thư mục chứa các thư mục con Excel" };
+            if (folder.ShowDialog(this)!=DialogResult.OK) return;
+            list.Clear(); report=null; preview=dossier=null; Post("clear"); Status("Đang đọc thư mục","busy"); State();
+            inputPath=folder.SelectedPath;
+            list=await Task.Run(()=>Inputs.ReadFolder(inputPath));
+            Post("file",new {name=Path.GetFileName(inputPath),count=list.Count}); Status("Đã đọc thư mục"); Log($"Đã đọc {list.Count} thư mục con. Mở phần mềm nhập liệu tại màn đăng nhập."); return;
+        }
         using var dlg = new OpenFileDialog { Filter=Tool.Batch?"Hồ sơ Excel hoặc danh sách|*.xlsx;*.xlsm;*.csv":"Danh sách Excel, CSV|*.xlsx;*.xlsm;*.csv",CheckFileExists=true };
         if (dlg.ShowDialog(this)!=DialogResult.OK) return;
         list.Clear();
@@ -319,12 +328,11 @@ internal sealed class Dashboard : Form
             Post("metrics",new {metricSuccess=done,metricFailed=ok?0:1,metricCurrent=$"{done}/{list.Count}",metricCurrentNote=ok?"Đã xác minh":step});
             if (!ok)
             {
-                Status($"Dừng ở dòng {entry.Row}","bad");
-                Log($"Chưa chạy {list.Count-done-1} dòng. Đối chiếu trước khi lập danh sách mới.");
-                return;
+                Status($"Lỗi dòng {entry.Row} · chuyển dòng tiếp theo","bad");
+                Log($"Bỏ qua dòng {entry.Row}, tiếp tục {list.Count-done-1} dòng còn lại. Xem nhật ký trước khi chạy lại.");
             }
         }
-        Status("Đã xác minh toàn bộ");
+        Status(done == list.Count ? "Đã xác minh toàn bộ" : $"Đã chạy hết danh sách · thành công {done}/{list.Count}", done == list.Count ? "ready" : "bad");
     }
 
     async Task Upgrade()

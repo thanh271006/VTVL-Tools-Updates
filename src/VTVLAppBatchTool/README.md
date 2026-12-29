@@ -1,4 +1,6 @@
-# Xử lý hồ sơ · 0.2.6
+# Xử lý hồ sơ · 0.3.0
+
+Tool xử lý theo từng dòng độc lập: một đơn vị lỗi được ghi vào nhật ký rồi tự chuyển sang đơn vị tiếp theo, không làm mất các dòng còn lại. Sau lượt chạy, dùng nhật ký CSV/JSONL để chọn lại riêng các dòng lỗi.
 
 Nếu ô nhập thuộc tiến trình khác, công cụ dừng trước khi điền dữ liệu. Hãy sử dụng chức năng chính thức trong Kê khai VTVL để thao tác thủ công. Không gửi mật khẩu hoặc tệp tài khoản khi báo lỗi.
 

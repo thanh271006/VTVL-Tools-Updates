@@ -16,6 +16,29 @@ internal sealed record Entry(int Row, string Code, string Name, string User, str
 
 internal static class Inputs
 {
+    internal static List<Entry> ReadFolder(string root)
+    {
+        var result = new List<Entry>();
+        var dirs = Directory.GetDirectories(root).OrderBy(x=>x,StringComparer.OrdinalIgnoreCase).ToArray();
+        if (dirs.Length==0) throw new Issue("Thư mục không có thư mục con.");
+        var row=1;
+        foreach (var dir in dirs)
+        {
+            var books=Directory.GetFiles(dir,"*.xlsx").Concat(Directory.GetFiles(dir,"*.xlsm")).ToArray();
+            if (books.Length!=2) throw new Issue($"{Path.GetFileName(dir)}: cần đúng 2 file Excel (nhập liệu và tài khoản).");
+            string? input=null, accountBook=null;
+            foreach(var file in books) { try { if(Dossier.Detect(file)!=null) input=file; else accountBook=file; } catch { accountBook=file; } }
+            if(input==null || accountBook==null) throw new Issue($"{Path.GetFileName(dir)}: không nhận diện được Excel nhập liệu.");
+            var dossier=Dossier.Detect(input)!;
+            using var stream=File.OpenRead(accountBook); using var book=Open(stream);
+            var sheet=book.Worksheets.FirstOrDefault(s=>s.Visibility==XLWorksheetVisibility.Visible) ?? throw new Issue($"{Path.GetFileName(dir)}: thiếu trang tài khoản.");
+            var cells=sheet.RowsUsed().SelectMany(r=>r.CellsUsed()).Select(c=>DisplayText(c)).Where(x=>x!="").ToArray();
+            var user=cells.FirstOrDefault(x=>x.StartsWith("kekhai_",StringComparison.OrdinalIgnoreCase)) ?? throw new Issue($"{Path.GetFileName(dir)}: không tìm thấy tài khoản.");
+            var index=Array.IndexOf(cells,user); var pass=cells.Skip(index+1).FirstOrDefault(x=>x!=user) ?? throw new Issue($"{Path.GetFileName(dir)}: không tìm thấy mật khẩu.");
+            result.Add(dossier.Bind(dossier.Code,user,pass,true) with { Row=row++ });
+        }
+        return result;
+    }
     static readonly UTF8Encoding Utf8 = new(false, true);
     static string Norm(string s) => s.Normalize().Trim().ToLowerInvariant();
     internal static string DisplayText(IXLCell cell)
