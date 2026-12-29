@@ -119,8 +119,36 @@ internal sealed partial class Session(CancellationToken token, Action<string> pr
         window = api.FromHandle(match.Handle);
         Check(window);
         Step(match.KnownTitle ? "Kiểm tra màn đăng nhập · khớp tiêu đề" : "Kiểm tra màn đăng nhập · khớp đường dẫn, tiêu đề khác");
+        // Web content may not have populated the accessibility tree on first inspection.
         var all = window.FindAllDescendants().Where(Visible).ToArray();
+        for (int attempt=0; attempt<6 && Edits(all).Length<2; attempt++)
+        {
+            if (token.WaitHandle.WaitOne(400)) token.ThrowIfCancellationRequested();
+            Check(window);
+            all = window.FindAllDescendants().Where(Visible).ToArray();
+        }
+        if (match != WindowLocator.Locate(path))
+            throw new Issue("Cửa sổ thay đổi khi đọc giao diện. Kiểm tra lại từ đầu.");
         var view = all.Where(x=>x.Properties.ProcessId.ValueOrDefault==pid).ToArray();
+        if (selected == null && path != null)
+        {
+            foreach (var group in Edits(all).GroupBy(x=>x.Properties.ProcessId.ValueOrDefault))
+            {
+                var source = "chưa xác minh";
+                if (group.Key == pid) source = "cùng tiến trình";
+                else if (group.Key > 0)
+                {
+                    try
+                    {
+                        using var process = Process.GetProcessById(group.Key);
+                        if (process.ProcessName.Equals("msedgewebview2",StringComparison.OrdinalIgnoreCase))
+                            source = "tên WebView2, chưa xác minh nguồn";
+                    }
+                    catch (Exception ex) when (ex is ArgumentException or InvalidOperationException or System.ComponentModel.Win32Exception) { }
+                }
+                Step($"Cửa sổ PID {pid} · {group.Count()} ô nhập PID {group.Key} ({source}).");
+            }
+        }
         if (Workspace(view)) throw new Issue("Đã ở trang làm việc. Đăng xuất Kê khai VTVL và giữ màn hình đăng nhập.");
         var edits = Edits(view);
         var login = ActionFor(view,"Đăng nhập","Login");

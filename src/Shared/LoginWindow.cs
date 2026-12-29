@@ -40,7 +40,7 @@ internal sealed record LoginWindow(nint Handle, int Pid, long Started, string Fi
     {
         var info = $"Ô nhập: {edits}/2 · Ô mật khẩu: {passwords}/1 · Nút Đăng nhập: {buttons}/1.";
         if (otherFields > 0)
-            throw new Issue($"{info} Có {otherFields} ô nhập thuộc tiến trình khác. Không thể xác minh an toàn.");
+            throw new Issue($"Windows thấy {edits+otherFields} ô nhập đang bật. Cùng tiến trình với cửa sổ: {edits}. Khác tiến trình hoặc chưa rõ nguồn: {otherFields}. Đã dừng trước khi nhập dữ liệu. Hãy thao tác thủ công trong Kê khai VTVL.");
         if (edits != 2 || passwords != 1 || buttons != 1)
             throw new Issue($"{info} Chưa nhận diện đủ màn đăng nhập. Kiểm tra ứng dụng đã tải xong và hai bên chạy cùng mức quyền.");
         if (!KnownTitle && !branded)

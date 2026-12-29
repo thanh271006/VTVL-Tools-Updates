@@ -1,10 +1,12 @@
-# Hướng dẫn VTVL · Windows 0.2.4 và Chrome 0.2.2
+# Hướng dẫn VTVL · Windows 0.2.5 và Chrome 0.2.2
+
+Nếu ô nhập thuộc tiến trình khác, công cụ dừng trước khi điền dữ liệu. Hãy sử dụng chức năng chính thức trong Kê khai VTVL để thao tác thủ công. Không gửi mật khẩu hoặc tệp tài khoản khi báo lỗi.
 
 Tên đơn vị không bắt buộc. Không cần thêm cột tên vào mẫu mới hoặc xóa cột tên trong mẫu cũ. Tên hiển thị không quyết định hồ sơ nào được xử lý. Nếu dùng Excel, giữ hàng tiêu đề và nhập dữ liệu từ dòng 2.
 
 Đóng các ứng dụng cũ và chạy từng bộ cài Windows. Nếu đang dùng Chrome 0.2.2, không cần cài lại tiện ích. Thử trước với một tài khoản trong môi trường kiểm thử.
 
-# Đổi mật khẩu · 0.2.4
+# Đổi mật khẩu · 0.2.5
 
 Trước khi chọn dữ liệu, mở một cửa sổ Kê khai VTVL ở màn đăng nhập. Giữ cửa sổ đó hiển thị. Trong công cụ, bấm **Kiểm tra cửa sổ** → chọn lối tắt **Kê khai VTVL** trên màn hình nền (hoặc tệp .exe chính thức đang chạy). Kiểm tra đường dẫn trước khi xác nhận. Không chọn trình duyệt, bộ cài hay chính công cụ. Bước này chỉ kiểm tra, không cần tệp hoặc mật khẩu. Khi thấy thông báo nhận diện đủ 2 ô nhập và nút Đăng nhập, giữ nguyên cửa sổ và chuyển sang chọn tệp. Nếu bị dừng, xem số ô và nút nhận diện được trong Nhật ký chi tiết. Nếu khởi động lại ứng dụng kê khai, kiểm tra lại cửa sổ.
 
@@ -18,7 +20,7 @@ Dùng accounts-template.csv. Không cần mã hoặc tên đơn vị để đổ
 
 Chỉ xử lý màn bắt buộc đổi có đủ nhãn và định danh. Nếu đã lưu nhưng chưa xác minh, kiểm tra trực tiếp, không thử lặp mật khẩu cũ. Khi thành công, cập nhật danh sách hồ sơ riêng bằng mật khẩu hiện hành. Nhật ký CSV và JSONL: %LOCALAPPDATA%\VTVLPasswordResetTool\logs.
 
-# Xử lý hồ sơ · 0.2.4
+# Xử lý hồ sơ · 0.2.5
 
 Trước khi chọn dữ liệu, mở một cửa sổ Kê khai VTVL ở màn đăng nhập. Giữ cửa sổ đó hiển thị. Trong công cụ, bấm **Kiểm tra cửa sổ** → chọn lối tắt **Kê khai VTVL** trên màn hình nền (hoặc tệp .exe chính thức đang chạy). Kiểm tra đường dẫn trước khi xác nhận. Không chọn trình duyệt, bộ cài hay chính công cụ. Bước này chỉ kiểm tra, không cần tệp hoặc mật khẩu. Khi thấy thông báo nhận diện đủ 2 ô nhập và nút Đăng nhập, giữ nguyên cửa sổ và chuyển sang chọn tệp. Nếu bị dừng, xem số ô và nút nhận diện được trong Nhật ký chi tiết. Nếu khởi động lại ứng dụng kê khai, kiểm tra lại cửa sổ.
 

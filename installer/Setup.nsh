@@ -1,7 +1,10 @@
 Unicode True
 !include "MUI2.nsh"
 !include "x64.nsh"
-!define VERSION "0.2.4"
+!if "${FOLDER}" == "VTVL Tools"
+  !error "Use the per-application .nsi entry point; shared installation is unsafe."
+!endif
+!define VERSION "0.2.5"
 !define DIST "..\artifacts\${VERSION}"
 Name "VTVL – ${TITLE}"
 OutFile "${DIST}\${APP}-Setup.exe"
@@ -59,6 +62,18 @@ Section "Ứng dụng"
   File "${DIST}\${APP}-win-x64\ui\styles.css"
   File "${DIST}\${APP}-win-x64\ui\logo.png"
   SetOutPath "$INSTDIR"
+  ; The 0.2.4 release used a shared folder and a shorter password shortcut.
+  ; Never run its shared uninstaller or remove files used by the other app.
+  ReadRegStr $2 HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\${APP}" "UninstallString"
+  ${If} $2 == '"$PROGRAMFILES64\VTVL Tools\Uninstall.exe"'
+    !if "${APP}" == "PasswordResetTool"
+      Delete "$DESKTOP\VTVL – Đổi mật khẩu.lnk"
+      Delete "$SMPROGRAMS\VTVL Tools\Đổi mật khẩu.lnk"
+    !else
+      Delete "$SMPROGRAMS\VTVL Tools\Xử lý hồ sơ.lnk"
+    !endif
+    RMDir "$SMPROGRAMS\VTVL Tools"
+  ${EndIf}
   CreateShortCut "$DESKTOP\VTVL – ${TITLE}.lnk" "$INSTDIR\${APP}.exe"
   CreateDirectory "$SMPROGRAMS\${FOLDER}"
   CreateShortCut "$SMPROGRAMS\${FOLDER}\${TITLE}.lnk" "$INSTDIR\${APP}.exe"

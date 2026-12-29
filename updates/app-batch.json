@@ -1,6 +1,6 @@
 {
-  "version": "0.2.4",
-  "installerUrl": "https://github.com/thanh271006/VTVL-Tools-Updates/releases/download/v0.2.4/VTVLAppBatchTool-Setup.exe",
-  "sha256": "23a737452b38b725f89b8ef8a7c765e8bb987ea76f4061fb1922c2cb57ba7848",
-  "notes": "Đã sửa lỗi đếm nhầm cửa sổ kỹ thuật Tao Thread Event Target của Kê khai VTVL. Đóng ứng dụng cũ trước khi cài."
+  "version": "0.2.5",
+  "installerUrl": "https://github.com/thanh271006/VTVL-Tools-Updates/releases/download/v0.2.5/VTVLAppBatchTool-Setup.exe",
+  "sha256": "0fabc238cbf15b89a5ffc882dc4feb19cece50141b87319a458d1dc5994091e5",
+  "notes": "Tách thư mục cài và lối tắt, sửa thông báo kiểm tra cửa sổ và chờ giao diện tải. Nếu ô nhập thuộc tiến trình chưa xác minh, công cụ vẫn dừng. Đóng hai công cụ trước khi cài trực tiếp. Không chạy trình gỡ cài đặt chung 0.2.4."
 }
