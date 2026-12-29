@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using System.Runtime.InteropServices;
 using FlaUI.Core.AutomationElements;
 using FlaUI.Core.Definitions;
 using FlaUI.UIA3;
@@ -14,6 +15,29 @@ internal sealed partial class Session(CancellationToken token, Action<string> pr
     readonly UIA3Automation api = new();
     Element window = null!;
     int pid;
+    static bool IsWebViewDescendant(int child, int ancestor)
+    {
+        if (child <= 0 || ancestor <= 0) return false;
+        var parents = new Dictionary<int,int>();
+        var snap = CreateToolhelp32Snapshot(2, 0);
+        if (snap == nint.Zero || snap == new nint(-1)) return false;
+        try
+        {
+            var e = new PROCESSENTRY32 { dwSize = (uint)Marshal.SizeOf<PROCESSENTRY32>() };
+            if (!Process32First(snap, ref e)) return false;
+            do { parents[(int)e.th32ProcessID] = (int)e.th32ParentProcessID; } while (Process32Next(snap, ref e));
+        }
+        finally { CloseHandle(snap); }
+        var seen = new HashSet<int>();
+        for (var p = child; p > 0 && seen.Add(p); p = parents.GetValueOrDefault(p))
+            if (p == ancestor) return true;
+        return false;
+    }
+    [StructLayout(LayoutKind.Sequential, CharSet=CharSet.Unicode)] struct PROCESSENTRY32 { public uint dwSize, cntUsage, th32ProcessID, th32DefaultHeapID, th32ModuleID, cntThreads, th32ParentProcessID; public int pcPriClassBase, dwFlags; [MarshalAs(UnmanagedType.ByValTStr, SizeConst=260)] public string szExeFile; }
+    [DllImport("kernel32.dll", SetLastError=true)] static extern nint CreateToolhelp32Snapshot(uint flags,uint pid);
+    [DllImport("kernel32.dll", CharSet=CharSet.Unicode)] static extern bool Process32First(nint snap,ref PROCESSENTRY32 e);
+    [DllImport("kernel32.dll", CharSet=CharSet.Unicode)] static extern bool Process32Next(nint snap,ref PROCESSENTRY32 e);
+    [DllImport("kernel32.dll")] static extern bool CloseHandle(nint h);
     public string Receipt { get; private set; } = "";
     public void Dispose() => api.Dispose();
     static string Label(Element e) => (e.Properties.Name.ValueOrDefault ?? "").Trim().Normalize();
@@ -27,15 +51,17 @@ internal sealed partial class Session(CancellationToken token, Action<string> pr
     void Check(Element e)
     {
         token.ThrowIfCancellationRequested();
-        if (e.Properties.ProcessId.ValueOrDefault != pid || !Visible(e) || !e.IsEnabled)
+        if (!AllowedProcess(e.Properties.ProcessId.ValueOrDefault) || !Visible(e) || !e.IsEnabled)
             throw new Issue("Tiến trình hoặc điều khiển đã thay đổi. Kiểm tra phiên đang mở.");
     }
     Element[] View()
     {
         token.ThrowIfCancellationRequested();
         if (window.Properties.ProcessId.ValueOrDefault != pid) throw new Issue("Cửa sổ nhập liệu đã thay đổi.");
-        return window.FindAllDescendants().Where(e => e.Properties.ProcessId.ValueOrDefault == pid && Visible(e)).ToArray();
+        return window.FindAllDescendants().Where(e => AllowedProcess(e.Properties.ProcessId.ValueOrDefault) && Visible(e)).ToArray();
     }
+    bool AllowedProcess(int value) => value == pid || (value > 0 && IsWebViewDescendant(value,pid) && IsWebView(value));
+    static bool IsWebView(int value) { try { using var p=Process.GetProcessById(value); return p.ProcessName.Equals("msedgewebview2",StringComparison.OrdinalIgnoreCase); } catch { return false; } }
     static bool Is(Element e, params string[] labels) => labels.Any(s => Exact(Label(e)) == Exact(s));
     static bool Has(Element[] view, params string[] labels) =>
         view.Any(e => e.ControlType != ControlType.Edit && Is(e,labels));
