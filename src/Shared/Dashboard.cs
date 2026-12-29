@@ -75,7 +75,16 @@ internal sealed class Dashboard : Form
         if (InvokeRequired) { Invoke(()=>Post(type,data)); return; }
         web.CoreWebView2.PostWebMessageAsJson(JsonSerializer.Serialize(new {type,data}));
     }
-    void Status(string text,string tone="ready") => Post("status",new {text,tone});
+    void Status(string text,string tone="ready")
+    {
+        if (needsCheck && tone=="ready")
+        {
+            Log(text);
+            text="Cần kiểm tra cửa sổ";
+            tone="bad";
+        }
+        Post("status",new {text,tone});
+    }
     void Log(string line) => Post("log",new {text=$"[{DateTime.Now:HH:mm:ss}] {line}"});
     void State() => Post("state",new {busy,needsCheck,canStop=running is { IsCancellationRequested:false },
         loaded=list.Count>0 || dossier!=null,hasReport=report!=null,needsPassword=!Tool.Batch && list.Count==1 && list[0].NewSecret=="",version});
