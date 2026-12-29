@@ -41,7 +41,13 @@ public sealed class UpdateService
     public async Task<UpdateCheckResult> CheckAsync(string currentVersion, string feed, CancellationToken token = default)
     {
         var settings = Settings(feed);
-        using var response = await _http.GetAsync(settings.ManifestUrl, token);
+        // GitHub's raw CDN may keep the manifest at an old edge cache after a
+        // release. A cache-busting query plus no-cache headers makes the
+        // in-app check observe the feed that is currently on the main branch.
+        var manifestUri = new UriBuilder(settings.ManifestUrl) { Query = "check=" + DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() }.Uri;
+        using var request = new HttpRequestMessage(HttpMethod.Get, manifestUri);
+        request.Headers.CacheControl = new CacheControlHeaderValue { NoCache = true, NoStore = true };
+        using var response = await _http.SendAsync(request, token);
         response.EnsureSuccessStatusCode();
         var json = await response.Content.ReadAsStringAsync(token);
         var manifest = JsonSerializer.Deserialize<UpdateManifest>(json, new JsonSerializerOptions { PropertyNameCaseInsensitive = true })
