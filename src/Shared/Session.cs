@@ -194,7 +194,6 @@ internal sealed partial class Session(CancellationToken token, Action<string> pr
         var edits = Edits(view);
         var user = edits.Single(x=>!x.Properties.IsPassword.ValueOrDefault);
         Fill(user,e.User);
-        if (user.Patterns.Value.Pattern.Value.Value != e.User) throw new Issue("Không xác minh được tên đăng nhập vừa nhập.");
         Fill(edits.Single(x=>x.Properties.IsPassword.ValueOrDefault),password);
         Invoke(ActionFor(view,"Đăng nhập","Login")!);
     }

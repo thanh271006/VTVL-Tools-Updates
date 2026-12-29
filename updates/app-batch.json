@@ -1,6 +1,6 @@
 {
-  "version": "0.2.7",
-  "installerUrl": "https://github.com/thanh271006/VTVL-Tools-Updates/releases/download/v0.2.7/VTVLAppBatchTool-Setup.exe",
-  "sha256": "d0a27ff5a82234ee780801f36e79ac776840f15a089b90b414760b80592cd7a7",
-  "notes": "Nhận diện ô nhập trong đúng cửa sổ Kê khai VTVL, kể cả nội dung WebView2."
+  "version": "0.2.8",
+  "installerUrl": "https://github.com/thanh271006/VTVL-Tools-Updates/releases/download/v0.2.8/VTVLAppBatchTool-Setup.exe",
+  "sha256": "aeddcc094cd00ef496bffa6a607b99b89f6c6f45f1b3de8e9bc5fa9dbf283b2c",
+  "notes": "Điền tài khoản và mật khẩu liên tiếp, bỏ đối chiếu đọc lại tên tài khoản."
 }
