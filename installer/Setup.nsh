@@ -1,7 +1,7 @@
 Unicode True
 !include "MUI2.nsh"
 !include "x64.nsh"
-!define VERSION "0.2.3"
+!define VERSION "0.2.4"
 !define DIST "..\artifacts\${VERSION}"
 Name "VTVL – ${TITLE}"
 OutFile "${DIST}\${APP}-Setup.exe"

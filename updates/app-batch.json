@@ -1,6 +1,6 @@
 {
-  "version": "0.2.3",
-  "installerUrl": "https://github.com/thanh271006/VTVL-Tools-Updates/releases/download/v0.2.3/VTVLAppBatchTool-Setup.exe",
-  "sha256": "abf06c26273b2c9a2a9df98d5e93752de332fcf7e981a68e181fae7775513222",
-  "notes": "Thêm nút Kiểm tra cửa sổ để nhận diện màn đăng nhập Kê khai VTVL mà không cần Excel hoặc mật khẩu. Đóng cả hai công cụ trước khi cài. Nếu đang dùng 0.1.10, tải và chạy bộ cài trực tiếp từ GitHub Releases."
+  "version": "0.2.4",
+  "installerUrl": "https://github.com/thanh271006/VTVL-Tools-Updates/releases/download/v0.2.4/VTVLAppBatchTool-Setup.exe",
+  "sha256": "23a737452b38b725f89b8ef8a7c765e8bb987ea76f4061fb1922c2cb57ba7848",
+  "notes": "Đã sửa lỗi đếm nhầm cửa sổ kỹ thuật Tao Thread Event Target của Kê khai VTVL. Đóng ứng dụng cũ trước khi cài."
 }
