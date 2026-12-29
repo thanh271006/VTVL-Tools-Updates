@@ -20,7 +20,7 @@ const out='artifacts/qa-work';
   await page.goto(file('shared-ui/index.html')+'?mode='+mode);
   assert(await page.isDisabled('#start'));
   await page.evaluate(mode=>{
-    deliver('state',{busy:false,loaded:true,needsPassword:mode==='password',version:'0.2.1'});
+    deliver('state',{busy:false,loaded:true,needsPassword:mode==='password',version:'0.2.2'});
     deliver('file',{name:'Danh sách thử nghiệm.csv',count:2});
   },mode);
   if(mode==='password'){
@@ -41,7 +41,7 @@ const out='artifacts/qa-work';
     deliver('metrics',{metricSuccess:1,metricFailed:1,metricCurrent:'1/2'});
     deliver('row',{code:'XA01',name:'<img src=bad>',status:'Đã dừng',step:'Đối chiếu',line:3,message:'Lỗi kiểm thử',tone:'failed'});
     deliver('status',{text:'Dừng ở dòng 3',tone:'bad'});
-    deliver('state',{busy:false,loaded:false,hasReport:true,version:'0.2.1'});
+    deliver('state',{busy:false,loaded:false,hasReport:true,version:'0.2.2'});
   });
   assert.equal(await page.locator('#rows img').count(),0);
   assert((await page.innerText('#rows')).includes('XA01'));
@@ -57,8 +57,8 @@ const out='artifacts/qa-work';
     await page.evaluate(()=>{
       deliver('clear');
       deliver('file',{name:'Ha_Noi_CP-T01X00000.00.U001_Don_vi_thu_nghiem.xlsx',count:1});
-      deliver('dossier',{code:'CP-T01X00000.00.U001',name:'Trung tâm thử nghiệm',period:'01/10/2025–30/09/2026',rows:34,warning:'D1 · G3:G15: 13 ô “Nơi tính BC” khác tên cơ quan A1. Kiểm tra trong tệp gốc.'});
-      deliver('state',{busy:false,loaded:true,version:'0.2.1'});
+      deliver('dossier',{code:'CP-T01X00000.00.U001',name:'Trung tâm thử nghiệm',period:'01/10/2025–30/09/2026',rows:34,warning:'Biểu thiếu dữ liệu. Kiểm tra trong tệp gốc.'});
+      deliver('state',{busy:false,loaded:true,version:'0.2.2'});
     });
     await page.fill('#unitCode','CP-T01X00000.00.U0010');
     assert(await page.isDisabled('#start') && await page.isDisabled('#copyWeb'));
@@ -72,6 +72,10 @@ const out='artifacts/qa-work';
     assert(await page.isDisabled('#start'));
     await page.check('#reviewed');
     assert(await page.isEnabled('#start'));
+    await page.evaluate(()=>deliver('dossier',{code:'CP-T01X00000.00.U001',name:'',period:'01/10/2025–30/09/2026',rows:34,warning:''}));
+    assert(await page.isHidden('#reviewBox'));
+    assert(await page.isEnabled('#start'));
+    assert.equal(await page.innerText('#unitTitle'),'Hồ sơ đơn vị');
     await page.click('#copyWeb');
     assert.deepEqual(await page.evaluate(()=>sent.at(-1)),{type:'copyWeb',unitCode:'CP-T01X00000.00.U001'});
     for(const width of [390,540,800,1024,1440]) {
@@ -94,7 +98,7 @@ const out='artifacts/qa-work';
  await page.evaluate(()=>{
    window.clicks=0;document.onclick=()=>clicks++;
    window.chrome.runtime={id:'qa',onMessage:{addListener:fn=>window.reviewCase=fn}};
-   window.run=()=>{let answer;reviewCase({type:'REVIEW',action:'approve',item:{unit_code:'XA01',period:'2026',group:'A',version:'1'}},{id:'qa'},res=>answer=res);return answer?.ok};
+   window.run=()=>{let answer;reviewCase({type:'REVIEW',action:'approve',item:{unit_code:'XA01',unit_name:'Tên không có trên cổng',period:'2026',group:'A',version:'1'}},{id:'qa'},res=>answer=res);return answer?.ok};
  });
  for(const f of ['fields','content'])await page.addScriptTag({path:'web-extension/'+f+'.js'});
  const checks=await page.evaluate(()=>{
@@ -112,7 +116,7 @@ const out='artifacts/qa-work';
  console.log('Portal: 7 cases, zero action clicks');
  await page.addInitScript(()=>{
    const store={};
-   chrome.runtime={getManifest:()=>({version:'0.2.1'})};
+   chrome.runtime={getManifest:()=>({version:'0.2.2'})};
    chrome.tabs={query:async()=>[{url:'https://kekhaivtvl.dcs.vn/',id:1}],sendMessage:async()=>null};
    chrome.storage={session:{get:async()=>store,set:async data=>Object.assign(store,data),remove:async keys=>keys.forEach(k=>delete store[k])}};
  });
@@ -128,6 +132,9 @@ const out='artifacts/qa-work';
  assert.equal(await page.inputValue('#unitCode'),'XA009');
  assert.equal(await page.inputValue('#period'),'01/10/2025–30/09/2026');
  for(const id of ['group','version','packageCode'])assert.equal(await page.inputValue('#'+id),'');
+ await paste(JSON.stringify({unit_code:'XA012',period:'2026'}));
+ assert.equal(await page.inputValue('#unitCode'),'XA012');
+ assert.equal(await page.inputValue('#unitName'),'');
  await paste(JSON.stringify({unit_code:'XA009',unit_name:'Đơn vị thử',period:'2026',password:'qa-dummy'}));
  assert.equal(await page.inputValue('#unitCode'),'');
  assert.equal(await page.inputValue('#transfer'),'');
@@ -145,6 +152,9 @@ const out='artifacts/qa-work';
  await upload('unit_code,group,period,version\n001,A,2026,1');
  assert.equal(await page.innerText('#queueCount'),'1');
  assert.equal(await page.evaluate(()=>queue[0].unit_code),'001');
+ await upload('unit_code,unit_name,period\n001,A,2026\n001,B,2026');
+ assert.equal(await page.innerText('#queueCount'),'0');
+ assert((await page.innerText('#result')).includes('Trùng định danh'));
  await upload('unit_code,password\n001,qa');
  assert.equal(await page.innerText('#queueCount'),'0');
  assert(await page.isDisabled('#runQueue'));

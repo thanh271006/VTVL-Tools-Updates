@@ -52,6 +52,13 @@ try
     }
     var batch="unit_code,unit_name,username,password,input_file,period\nXA01,Đơn vị A,account,x,target.xlsx,Kỳ 1\n";
     Assert(Read(batch,true)[0].Hash.Length==64,"relative input and SHA");
+    var minimal=batch.Replace("unit_name,","").Replace("Đơn vị A,","");
+    Assert(Read(minimal,true).Single().Code=="XA01","batch without name column");
+    Assert(Read(batch.Replace("Đơn vị A",""),true).Single().Name=="","blank name allowed");
+    Assert(Read(batch.Replace("Đơn vị A","Nhãn khác"),true).Single().Name=="Nhãn khác","mismatched name display only");
+    Reject(()=>Read(minimal.Replace("XA01",""),true),"missing code still blocked");
+    Reject(()=>Read(minimal.Replace("Kỳ 1","Kỳ 2"),true),"mismatched period without name");
+    Assert(Read("username,temporary_password,new_password\nqa_a,old,new1\nqa_b,old,new2\n").Count==2,"password list without unit names");
     Reject(()=>Read(batch.Replace("Kỳ 1","Kỳ 2"),true),"wrong period");
     Reject(()=>Read(batch.Replace("XA01","XA010"),true),"near-match code");
     Reject(()=>Read(batch.Replace("Kỳ 1","Kỳ_1"),true),"literal underscore in identifiers");
@@ -87,13 +94,25 @@ try
         var bytes=System.Security.Cryptography.SHA256.HashData(File.ReadAllBytes(path));
         var data=Dossier.Detect(path) ?? throw new Exception("dossier not detected");
         Assert(data.A1Rows==34 && data.Name!="" && data.Period=="01/10/2025–30/09/2026","reference A1 rows and period");
-        Assert(data.Warning.Contains("G3:G15") && data.Warning.Contains("13 ô"),"D1 differing locations");
+        Assert(data.Warning=="","reference dossier with differing D1 name needs no confirmation");
         Assert(data.Hash==Convert.ToHexString(bytes),"dossier digest");
-        var item=data.Bind(data.Code,"kekhai_test","qa-only",true);
+        var item=data.Bind(data.Code,"kekhai_test","qa-only",false);
         Assert(item.FileName==path && item.Name==data.Name && item.Hash==data.Hash,"direct input without intermediate list");
         Reject(()=>data.Bind(data.Code+"0","kekhai_test","qa-only",true),"wrong manual code");
         Reject(()=>data.Bind(data.Code,"pheduyet_demo","qa-only",true),"wrong role");
-        Reject(()=>data.Bind(data.Code,"kekhai_test","qa-only",false),"unacknowledged warning");
+        var warned=data with {Warning="Biểu thiếu dữ liệu"};
+        Reject(()=>warned.Bind(data.Code,"kekhai_test","qa-only",false),"other warnings still require review");
+        using var stream=File.OpenRead(path);
+        using var reference=Inputs.Open(stream);
+        var a1=reference.Worksheet("1. A1_NhiemVu");
+        a1.Cell("C4").Value="Tên khác";
+        Assert(Dossier.Inspect(path,stream,reference).Warning=="","A1 names may vary");
+        a1.Range("C2:C36").Clear();
+        reference.Worksheet("9. D1_NhanLuc").Range("G2:G15").Clear();
+        var nameless=Dossier.Inspect(path,stream,reference);
+        Assert(nameless.Name=="" && nameless.Period==data.Period && nameless.Code==data.Code,"nameless A1 and D1");
+        a1.Cell("E4").Value="01/10/2026–30/09/2027";
+        Reject(()=>Dossier.Inspect(path,stream,reference),"conflicting A1 periods still blocked");
         Reject(()=>data.Bind(data.Code,"kekhai_test","",true),"empty password");
         Assert(bytes.SequenceEqual(System.Security.Cryptography.SHA256.HashData(File.ReadAllBytes(path))),"original intact");
     }

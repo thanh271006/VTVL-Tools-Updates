@@ -1,7 +1,7 @@
 {
-  "version": "0.2.1",
-  "downloadUrl": "https://github.com/thanh271006/VTVL-Tools-Updates/releases/download/v0.2.1/VTVLWebAssistant-0.2.1.zip",
-  "releaseUrl": "https://github.com/thanh271006/VTVL-Tools-Updates/releases/tag/v0.2.1",
-  "sha256": "414f9308d32dc9dc3d62396c7fb2987729324c2cf58c58fbffbf7fb8e4f2db2f",
-  "notes": "Nhận mã, tên và kỳ từ ứng dụng. Giải nén ZIP và nạp lại tiện ích trên Chrome."
+  "version": "0.2.2",
+  "downloadUrl": "https://github.com/thanh271006/VTVL-Tools-Updates/releases/download/v0.2.2/VTVLWebAssistant-0.2.2.zip",
+  "releaseUrl": "https://github.com/thanh271006/VTVL-Tools-Updates/releases/tag/v0.2.2",
+  "sha256": "81c82c5996e1aee15b5568807bb51b5cbc78dac4f9b141acd413e853d16cf388",
+  "notes": "Tìm hồ sơ theo mã, bỏ qua tên đơn vị. Nếu nhiều dòng khớp, tiện ích dừng. Giải nén ZIP và nạp lại tiện ích trên Chrome."
 }

@@ -1,7 +1,9 @@
-# VTVL 0.2.1 · Bản thử có giám sát
+# VTVL 0.2.2 · Bản thử có giám sát
 
-Xem [hướng dẫn](docs/TOOLS.md) và [biên bản kiểm thử](docs/QA-0.2.1.md). Hai ứng dụng Windows x64 dùng WebView2 và giao diện nội bộ. Tiện ích Chrome hỗ trợ đối chiếu, không tự xác nhận nghiệp vụ.
+[Tải trọn bộ Windows và Chrome](https://github.com/thanh271006/VTVL-Tools-Updates/releases/download/v0.2.2/VTVL-Tools-0.2.2.zip) · [Bản phát hành và SHA-256](https://github.com/thanh271006/VTVL-Tools-Updates/releases/tag/v0.2.2)
 
-[Tải trọn bộ Windows và Chrome](https://github.com/thanh271006/VTVL-Tools-Updates/releases/download/v0.2.1/VTVL-Tools-0.2.1.zip) · [Bản phát hành và SHA-256](https://github.com/thanh271006/VTVL-Tools-Updates/releases/tag/v0.2.1)
+Tên đơn vị là thông tin hiển thị, có thể bỏ trống hoặc bỏ cột. Tài khoản kê khai, mã đơn vị và kỳ vẫn được đối chiếu khi xử lý hồ sơ. Tiện ích Chrome không dùng tên để phân biệt các dòng trùng mã.
 
-Nếu đang dùng 0.1.10, đóng cả hai ứng dụng và chạy trực tiếp từng bộ cài mới để tránh khóa tệp. Với Chrome, giải nén tiện ích và nạp lại. Chưa nghiệm thu đầu cuối trên Windows và cổng thật.
+[Hướng dẫn sử dụng](docs/TOOLS.md) · [Kiểm tra bản 0.2.2](docs/QA-0.2.2.md)
+
+Hai ứng dụng cần Windows x64 và Microsoft Edge WebView2 Runtime. Đóng cả hai ứng dụng trước khi chạy bộ cài. Với bản 0.1.10, tải và chạy trực tiếp bộ cài mới để tránh khóa tệp. Trên Chrome, giải nén tiện ích và nạp lại. Chưa nghiệm thu đầu cuối trên Windows và cổng thật.

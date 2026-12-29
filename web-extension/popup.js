@@ -100,9 +100,9 @@ $('transfer').onpaste=event=>{
     const raw=event.clipboardData?.getData('text/plain');
     if(!raw || raw.length>4096)throw Error();
     const data=JSON.parse(raw);
-    if(!data || Object.keys(data).sort().join(',')!=='period,unit_code,unit_name')throw Error();
+    if(!data || !['period,unit_code','period,unit_code,unit_name'].includes(Object.keys(data).sort().join(',')))throw Error();
     const item=clean(data);
-    if(!item.unit_code || !item.unit_name || !item.period)throw Error();
+    if(!item.unit_code || !item.period)throw Error();
     $('unitCode').value=item.unit_code;
     $('unitName').value=item.unit_name;
     $('period').value=item.period;

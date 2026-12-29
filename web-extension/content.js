@@ -28,7 +28,7 @@
       if(headers.length!==1)continue;
       const cells=r=>[...r.querySelectorAll('th,td,[role="gridcell"],[role="cell"],[role="columnheader"]')].filter(c=>c.closest(rows)===r);
       const cols=cells(headers[0]).map(el=>column(el.innerText));
-      const keys=Object.keys(item).filter(k=>item[k]);
+      const keys=Object.keys(item).filter(k=>k!=='unit_name' && item[k]);
       if(keys.some(k=>cols.indexOf(k)<0 || cols.indexOf(k)!==cols.lastIndexOf(k))) continue;
       for(const row of local.filter(r=>r!==headers[0])) {
         const values=cells(row);

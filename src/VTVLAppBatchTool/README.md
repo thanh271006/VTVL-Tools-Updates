@@ -1,4 +1,4 @@
-# Xử lý hồ sơ · 0.2.1
+# Xử lý hồ sơ · 0.2.2
 
 Windows x64 · Cần Microsoft Edge WebView2 Runtime và phần mềm nhập liệu riêng. Bản thử có giám sát, chưa nghiệm thu trên Windows thật. Chỉ dùng dữ liệu thử và môi trường được cấp quyền.
 
@@ -9,13 +9,13 @@ Danh sách: CSV UTF-8 phân tách bằng dấu phẩy, hoặc XLSX/XLSM với đ
 ## Xử lý một đơn vị từ Excel gốc
 
 1. Chọn tệp XLSX nghiệp vụ có đúng một mã trong tên tệp, ví dụ Ha_Noi_CP-T01X00000.00.U001_Don_vi.xlsx. Không cần CSV. Hỗ trợ cấu trúc mẫu 9 biểu và trang DU_BAO_5_NAM. Nếu báo thiếu trang hoặc nhãn, kiểm tra mẫu, không tự đổi tên hoặc thêm mã vào ô bất kỳ để vượt kiểm tra.
-2. Xem cơ quan và kỳ từ các dòng A1 (C và E), so với nguồn bàn giao. Nhập mã độc lập, không lấy việc khớp riêng tên tệp làm bằng chứng đơn vị. Kiểm tra các vị trí cảnh báo D1 trong bản gốc; chỉ xác nhận nếu đúng. Đổi tệp thì phải kiểm tra lại.
+2. Đối chiếu mã đơn vị với nguồn bàn giao và kỳ ở cột E biểu A1. Tên đơn vị chỉ để hiển thị nếu có. Không cần xác nhận khi tên ở A1 và D1 khác nhau.
 3. Trước khi chạy, đăng nhập trên cổng bằng tài khoản Bí thư. Có thể bấm “Sao chép cho Chrome”, mở tiện ích, dán vào “Nhận từ ứng dụng”. Chỉ chuyển mã, tên và kỳ vào biểu mẫu tìm một hồ sơ. Tự kiểm tra nhóm, phiên bản, mã gói, trạng thái và trả hồ sơ trên cổng.
 4. Nhập tài khoản kê khai và mật khẩu hiện hành trong ứng dụng, bấm Bắt đầu xử lý. Đối chiếu lại thông tin hiển thị trên phần mềm nhập liệu. Không dùng tài khoản Bí thư trong ứng dụng. Sau khi nộp, kiểm tra lịch sử trước khi phê duyệt trên cổng.
 5. Nếu phải chạy lại, kiểm tra báo cáo và trạng thái thật trước. Chọn lại Excel để bắt đầu lượt mới.
 
 ## Danh sách nhiều đơn vị
 
-Dùng app-batch-template.csv: unit_code, unit_name, username, password hiện hành, input_file, period bắt buộc; package_code để người vận hành đối chiếu. Mỗi dòng dùng một tài khoản, mã và tệp XLSX riêng. Đường dẫn tương đối tính từ thư mục danh sách. Với mẫu nghiệp vụ, mã lấy từ tên tệp; tên và kỳ trong A1 phải khớp danh sách. Mẫu cũ không có trang nghiệp vụ vẫn cần ba ô mã, tên và kỳ như trước. Đây là bước sàng lọc, không chứng minh tệp có đúng 09 biểu.
+Dùng app-batch-template.csv: unit_code, username, password hiện hành, input_file, period bắt buộc. Có thể bỏ hẳn cột unit_name; package_code để người vận hành đối chiếu. Mỗi dòng dùng một tài khoản, mã và tệp XLSX riêng. Đường dẫn tương đối tính từ thư mục danh sách. Với mẫu nghiệp vụ, mã lấy từ tên tệp; kỳ trong A1 phải khớp danh sách. Với mẫu cũ không có trang nghiệp vụ, cần các ô khớp mã đơn vị và kỳ. Đây là bước sàng lọc, không chứng minh tệp có đúng 09 biểu.
 
 Trước khi bắt đầu: hồ sơ đã được trả lại trên web, đúng kỳ, đã sao lưu và có cách khôi phục. Đối chiếu lại sau đồng bộ. Chỉ xác nhận xóa khi đúng thứ tự, giữ B2 tổng hợp. Kiểm tra đủ biểu và cảnh báo trước kết chuyển. Nếu ứng dụng hiện hộp xác nhận riêng, đọc kỹ và xử lý tại đó; công cụ không tự bấm Đồng ý. Xác nhận trước giao nộp và khi đối chiếu mã tra cứu mới. Dừng nếu không đọc được bằng chứng. Không gửi lại khi chưa xem lịch sử. Nhật ký CSV và JSONL: %LOCALAPPDATA%\VTVLAppBatchTool\logs.

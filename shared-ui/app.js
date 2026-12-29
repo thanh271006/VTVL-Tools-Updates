@@ -18,7 +18,7 @@
     $('metricTotal').previousElementSibling.textContent = 'TỔNG ĐƠN VỊ';
   }
   text('inputSubtitle', batch ? 'Chọn Excel gốc để xử lý một đơn vị. Nếu chạy nhiều đơn vị, chọn tệp danh sách.' :
-    'Dùng cột new_password cho từng tài khoản. Với một tài khoản, có thể nhập mật khẩu mới tại đây.');
+    'Cần tài khoản và mật khẩu tạm. Nếu đổi nhiều tài khoản, thêm cột Mật khẩu mới. Không cần tên đơn vị.');
   text('hint',batch ? 'Xác nhận trước khi xóa, kết chuyển và giao nộp. Giữ nguyên B2 tổng hợp.' :
     'Chỉ ghi thành công sau khi xác minh mật khẩu mới và đăng xuất.');
   function checkDossier() {
@@ -126,13 +126,13 @@
       dossier=data;
       $('direct').hidden=false;
       text('readSummary','9 biểu và dự báo · '+data.rows+' dòng A1');
-      text('unitTitle',data.name); text('readCode',data.code); text('readPeriod','Kỳ: '+data.period);
+      text('unitTitle',data.name || 'Hồ sơ đơn vị'); text('readCode',data.code); text('readPeriod','Kỳ: '+data.period);
       text('fileCount','1 hồ sơ'); text('reviewNote',data.warning);
-      text('transferNote','Chỉ sao chép mã, tên đơn vị và kỳ. Đăng nhập tài khoản Bí thư trên cổng.');
+      text('transferNote','Tên chỉ để tham khảo. Chrome đối chiếu mã đơn vị và kỳ.');
       $('reviewBox').hidden=!data.warning;
       update();
     }
-    if (type==='copied') text('transferNote','Đã sao chép mã, tên và kỳ. Mở tiện ích Chrome, dán vào ô “Nhận từ ứng dụng”.');
+    if (type==='copied') text('transferNote','Đã sao chép thông tin đối chiếu. Mở tiện ích Chrome, dán vào ô “Nhận từ ứng dụng”.');
     if (type==='clear') {
       dossier=null; $('direct').hidden=true;
       for(const id of ['unitUser','unitPassword','unitCode']) $(id).value='';

@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Trợ lý web VTVL",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "description": "Đối chiếu hồ sơ trên cổng theo mã đơn vị, gói, kỳ, nhóm và phiên bản. Người dùng xác nhận nghiệp vụ trực tiếp trên cổng.",
   "permissions": [
     "storage"

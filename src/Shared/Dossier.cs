@@ -65,6 +65,8 @@ internal sealed record Dossier(string Code, string Name, string Period, string F
             var hasRows=false;
             foreach(var cell in sheet.CellsUsed())
             {
+                if ((name=="1. A1_NhiemVu" && cell.Address.ColumnNumber==3) ||
+                    (name=="9. D1_NhanLuc" && cell.Address.ColumnNumber==7)) continue;
                 if(cell.DataType==XLDataType.Error)
                     throw new Issue($"{name} · {cell.Address}: có lỗi Excel. Kiểm tra lại tệp trước khi chạy.");
                 if(cell.HasFormula || cell.DataType!=XLDataType.Text) continue;
@@ -78,17 +80,18 @@ internal sealed record Dossier(string Code, string Name, string Period, string F
         }
 
         var a1=sheets["1. A1_NhiemVu"];
-        Header(a1,"C2","Cơ quan");
         Header(a1,"E2","Kỳ");
         string title="", period="";
         int count=0;
         foreach(var row in a1.RowsUsed().Where(r=>r.RowNumber()>=3))
         {
-            if(new[]{1,3,5}.All(i=>row.Cell(i).IsEmpty())) continue;
-            string key=ReadCell(row.Cell(1)),name=ReadCell(row.Cell(3)),term=ReadCell(row.Cell(5));
-            if(key=="" || name=="" || term=="") throw new Issue($"A1 dòng {row.RowNumber()}: thiếu mã nhiệm vụ, cơ quan hoặc kỳ.");
-            if(count==0) { title=name; period=term; }
-            if(!Same(name,title) || !Same(term,period)) throw new Issue($"A1 dòng {row.RowNumber()}: tên cơ quan hoặc kỳ không thống nhất.");
+            if(row.Cell(1).IsEmpty() && row.Cell(5).IsEmpty()) continue;
+            string key=ReadCell(row.Cell(1)),term=ReadCell(row.Cell(5));
+            if(key=="" || term=="") throw new Issue($"A1 dòng {row.RowNumber()}: thiếu mã nhiệm vụ hoặc kỳ.");
+            if(count==0) period=term;
+            if(!Same(term,period)) throw new Issue($"A1 dòng {row.RowNumber()}: kỳ không thống nhất.");
+            // The first readable name is for display only. It never identifies the unit.
+            if(title.Length==0) title=Inputs.DisplayText(row.Cell(3));
             count++;
         }
         if(count==0) throw new Issue("A1 chưa có dòng dữ liệu.");
@@ -97,16 +100,6 @@ internal sealed record Dossier(string Code, string Name, string Period, string F
             || !DateOnly.TryParseExact(dates[1],"dd/MM/yyyy",CultureInfo.InvariantCulture,DateTimeStyles.None,out var end) || start>end)
             throw new Issue("Kỳ trên A1 phải là khoảng ngày hợp lệ (dd/MM/yyyy–dd/MM/yyyy).");
 
-        var d1=sheets["9. D1_NhanLuc"];
-        Header(d1,"G2","Nơi tính BC");
-        var places=d1.RowsUsed().Where(r=>r.RowNumber()>=3 && !r.Cell(1).IsEmpty())
-            .Where(r=>!Same(ReadCell(r.Cell(7)),title)).Select(r=>r.RowNumber()).OrderBy(n=>n).ToArray();
-        if(places.Length>0)
-        {
-            var range=places.Length>1 && places[^1]-places[0]+1==places.Length
-                ? $"G{places[0]}:G{places[^1]}" : string.Join(", ",places.Take(5).Select(n=>"G"+n))+(places.Length>5?"…":"");
-            warnings.Add($"D1 · {range}: {places.Length} ô “Nơi tính BC” khác tên cơ quan A1. Kiểm tra trong tệp gốc.");
-        }
         source.Position=0;
         return new(code,title,period,path,Convert.ToHexString(SHA256.HashData(source)),count,string.Join("\n",warnings));
     }

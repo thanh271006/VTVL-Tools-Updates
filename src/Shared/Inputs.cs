@@ -10,6 +10,7 @@ internal sealed class Issue(string message) : Exception(message);
 internal sealed record Entry(int Row, string Code, string Name, string User, string Secret, string NewSecret,
     string FileName, string Hash, string Package, string Period, string Warning = "")
 {
+    public string UnitLabel => Name.Length==0 ? Code : $"{Code} · {Name}";
     public override string ToString() => $"Dòng {Row}: {Code}";
 }
 
@@ -17,6 +18,15 @@ internal static class Inputs
 {
     static readonly UTF8Encoding Utf8 = new(false, true);
     static string Norm(string s) => s.Normalize().Trim().ToLowerInvariant();
+    internal static string DisplayText(IXLCell cell)
+    {
+        if (cell.HasFormula || cell.DataType!=XLDataType.Text || cell.WorksheetColumn().IsHidden) return "";
+        var value=cell.GetString().Trim().Normalize();
+        return value.Length<=180 && !value.Any(char.IsControl) ? value : "";
+    }
+    static bool IsUnitName(string header) =>
+        Norm(header).Replace('_',' ') is "unit name" or "tên đơn vị" or "ten don vi";
+
     static void Limit(Stream stream)
     {
         if (stream.Length is 0 or > 32_000_000) throw new Issue("Tệp rỗng hoặc vượt 32 MB.");
@@ -57,11 +67,21 @@ internal static class Inputs
         var sheet = sheets[0];
         int width = sheet.LastColumnUsed()?.ColumnNumber() ?? 0;
         if (width > 64 || (sheet.LastRowUsed()?.RowNumber() ?? 0) > 5001) throw new Issue("Danh sách vượt 64 cột hoặc 5.000 dòng.");
+        var displayColumns = new HashSet<int>();
+        bool headerRow=true;
         foreach (var row in sheet.RowsUsed())
         {
-            if (row.IsHidden || row.CellsUsed().Any(c => c.HasFormula || c.DataType is XLDataType.Error))
+            if (row.IsHidden || row.CellsUsed().Any(c => !displayColumns.Contains(c.Address.ColumnNumber)
+                && (c.HasFormula || c.DataType is XLDataType.Error)))
                 throw new Issue($"Dòng {row.RowNumber()}: bỏ ẩn, sửa lỗi và dán dưới dạng giá trị.");
-            yield return (row.RowNumber(), Enumerable.Range(1,width).Select(i => row.Cell(i).GetFormattedString()).ToArray());
+            var values = Enumerable.Range(1,width).Select(i => displayColumns.Contains(i)
+                ? DisplayText(row.Cell(i)) : row.Cell(i).GetFormattedString()).ToArray();
+            if(headerRow)
+            {
+                for(int i=0;i<values.Length;i++) if(IsUnitName(values[i])) displayColumns.Add(i+1);
+                headerRow=false;
+            }
+            yield return (row.RowNumber(), values);
         }
     }
 
@@ -77,7 +97,7 @@ internal static class Inputs
             return matches.FirstOrDefault(-1);
         }
         var code = Col(batch,"mã đơn vị","ma don vi","unit code");
-        var name = Col(batch,"tên đơn vị","ten don vi","unit name");
+        var name = Array.FindIndex(headers, IsUnitName);
         var user = Col(true,"tài khoản","tai khoan","tên đăng nhập","ten dang nhap","username","user");
         var pass = batch ? Col(true,"mật khẩu","password","mat khau") :
             Col(true,"mật khẩu tạm","mat khau tam","temporary password","password","mật khẩu");
@@ -90,12 +110,13 @@ internal static class Inputs
         while (rows.MoveNext())
         {
             var (number, cells) = rows.Current;
+            if (name>=0 && name<cells.Length && (cells[name].Length>180 || cells[name].Any(char.IsControl))) cells[name]="";
             if (cells.All(string.IsNullOrWhiteSpace)) continue;
             if (cells.Length != headers.Length || cells.Any(x => x.Length > 1024 || x.Any(char.IsControl)) || list.Count >= 5000)
                 throw new Issue($"Dòng {number}: kiểm tra số cột, ký tự điều khiển, độ dài ô và giới hạn 5.000 dòng.");
             string Get(int i, bool secret = false) => i < 0 ? "" : secret ? cells[i] : cells[i].Trim().Normalize();
             string id = Get(code), title = Get(name), account = Get(user), password = Get(pass,true), target = Get(next,true);
-            if (account == "" || string.IsNullOrWhiteSpace(password) || (batch && (id == "" || title == "" || Get(input) == "" || Get(period) == "")))
+            if (account == "" || string.IsNullOrWhiteSpace(password) || (batch && (id == "" || Get(input) == "" || Get(period) == "")))
                 throw new Issue($"Dòng {number}: thiếu tài khoản, mật khẩu hoặc thông tin hồ sơ bắt buộc.");
             if (!seen.Add("u:"+account) || (batch && !seen.Add("c:"+id))) throw new Issue($"Dòng {number}: trùng tài khoản hoặc mã đơn vị.");
             if (next >= 0 && (string.IsNullOrWhiteSpace(target) || target == password || !seen.Add("p:"+target)))
@@ -116,8 +137,9 @@ internal static class Inputs
                     if (Dossier.HasLayout(book))
                     {
                         var detail = Dossier.Inspect(file,source,book);
-                        if (Norm(detail.Code)!=Norm(id) || Norm(detail.Name)!=Norm(title) || Norm(detail.Period)!=Norm(Get(period)))
-                            throw new Issue("Mã trong tên tệp hoặc thông tin A1 không khớp danh sách.");
+                        if (Norm(detail.Code)!=Norm(id) || Norm(detail.Period)!=Norm(Get(period)))
+                            throw new Issue("Mã trong tên tệp hoặc kỳ trên A1 không khớp danh sách.");
+                        if (title.Length==0) title=detail.Name;
                         hash = detail.Hash;
                         warning = detail.Warning;
                     }
@@ -126,8 +148,8 @@ internal static class Inputs
                         var labels = book.Worksheets.Where(s => s.Visibility == XLWorksheetVisibility.Visible)
                             .SelectMany(s => s.CellsUsed().Where(c=> !c.HasFormula && !c.WorksheetRow().IsHidden && !c.WorksheetColumn().IsHidden))
                             .Select(c => Norm(c.GetFormattedString())).ToHashSet();
-                        if (!labels.Contains(Norm(id)) || !labels.Contains(Norm(title)) || !labels.Contains(Norm(Get(period))))
-                            throw new Issue("Excel không chứa các ô khớp mã, tên đơn vị và kỳ. Cần đối chiếu thủ công.");
+                        if (!labels.Contains(Norm(id)) || !labels.Contains(Norm(Get(period))))
+                            throw new Issue("Excel không chứa các ô khớp mã đơn vị và kỳ. Cần đối chiếu thủ công.");
                         source.Position = 0;
                         hash = Convert.ToHexString(SHA256.HashData(source));
                     }

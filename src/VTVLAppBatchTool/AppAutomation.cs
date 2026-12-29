@@ -10,14 +10,14 @@ namespace VTVL.Tools;
 internal sealed partial class Session
 {
     static bool Identity(Element[] v, Entry e) => Account(v,e) &&
-        Has(v,e.Code,"Mã đơn vị: "+e.Code) && Has(v,e.Name,"Đơn vị: "+e.Name) &&
+        Has(v,e.Code,"Mã đơn vị: "+e.Code) &&
         Has(v,e.Period,"Kỳ: "+e.Period,"Kỳ kê khai: "+e.Period);
 
     Element[] Guard(Entry e)
     {
         var v = View();
         RejectErrors(v);
-        if (!Identity(v,e)) throw new Issue("Không đối chiếu được tài khoản, mã, tên đơn vị và kỳ trên màn hình. Kiểm tra trực tiếp.");
+        if (!Identity(v,e)) throw new Issue("Không đối chiếu được tài khoản, mã đơn vị và kỳ trên màn hình. Kiểm tra trực tiếp.");
         return v;
     }
     void Execute(Entry e, string label)
@@ -104,7 +104,7 @@ internal sealed partial class Session
             v.Where(x=>Is(x,"Số dòng còn lỗi phải sửa")).Count(x=> x.Parent!=null &&
                 x.Parent.FindAllChildren().Where(Visible).Select(Label).SequenceEqual(new[]{"0","Số dòng còn lỗi phải sửa"}))==1;
         if (!Zero(ready)) throw new Issue("Chưa xác minh số dòng lỗi bằng 0. Không kết chuyển.");
-        Ask($"{e.Code} · {e.Name} · {e.Period}\n\nKiểm tra tệp {Path.GetFileName(e.FileName)}, đủ 09 biểu, không có lỗi và đã xem cảnh báo liên kết/công thức. Xác nhận kết chuyển?");
+        Ask($"{e.UnitLabel} · {e.Period}\n\nKiểm tra tệp {Path.GetFileName(e.FileName)}, đủ 09 biểu, không có lỗi và đã xem cảnh báo liên kết/công thức. Xác nhận kết chuyển?");
         Step("Kết chuyển dữ liệu");
         ready = Guard(e);
         if (!Zero(ready)) throw new Issue("Kết quả nhập đã thay đổi.");
@@ -153,7 +153,7 @@ internal sealed partial class Session
         Execute(e,"Giao nộp hồ sơ");
         Until(v=>Has(v,"Lịch sử giao nộp") && ActionFor(v,"Giao nộp hồ sơ kê khai")!=null,"lịch sử và nút giao nộp");
         var before = History(Guard(e));
-        Ask($"{e.Code} · {e.Name} · {e.Period}\nGói đối chiếu: {e.Package}\n\nĐã kiểm tra máy chủ và lịch sử, đúng kỳ, đúng đơn vị, chưa nộp phiên bản này. Giao nộp một lần?");
+        Ask($"{e.UnitLabel} · {e.Period}\nGói đối chiếu: {e.Package}\n\nĐã kiểm tra máy chủ và lịch sử, đúng kỳ, đúng đơn vị, chưa nộp phiên bản này. Giao nộp một lần?");
         Step("Giao nộp — chờ mã tra cứu mới");
         var v = Guard(e);
         if (!History(v).OrderBy(x=>x.Key).SequenceEqual(before.OrderBy(x=>x.Key))) throw new Issue("Lịch sử đã thay đổi.");
@@ -168,7 +168,7 @@ internal sealed partial class Session
             return fresh[0].Value is "Đã giao nộp" or "Chờ phê duyệt" or "Giao nộp thành công";
         },"một mã tra cứu mới có trạng thái đã nộp",300);
         Step("Kiểm tra mã tra cứu mới");
-        Ask($"Đối chiếu lịch sử: {e.Code} · {e.Name} · {e.Period}\nMã mới: {Receipt}\nĐúng người giao nộp, thời điểm, phiên bản và trạng thái trên máy chủ?");
+        Ask($"Đối chiếu lịch sử: {e.UnitLabel} · {e.Period}\nMã mới: {Receipt}\nĐúng người giao nộp, thời điểm, phiên bản và trạng thái trên máy chủ?");
     }
 
     internal void Run(Entry e)
@@ -177,11 +177,11 @@ internal sealed partial class Session
         Step("Đối chiếu lại tệp trước khi chạy");
         using var source = File.OpenRead(e.FileName);
         if (Convert.ToHexString(SHA256.HashData(source)) != e.Hash) throw new Issue("Excel đã thay đổi. Chọn lại danh sách.");
-        if (e.Warning!="") Ask($"{e.Code} · {e.Name}\n{e.Warning}\nĐã kiểm tra các cảnh báo và muốn tiếp tục?");
+        if (e.Warning!="") Ask($"{e.UnitLabel}\n{e.Warning}\nĐã kiểm tra các cảnh báo và muốn tiếp tục?");
         Attach();
         Step("Đăng nhập và xác minh đơn vị");
         Login(e,e.Secret);
-        Until(v=>Workspace(v) && Identity(v,e),"đúng tài khoản, đơn vị và kỳ");
+        Until(v=>Workspace(v) && Identity(v,e),"đúng tài khoản, mã đơn vị và kỳ");
         Step("Đồng bộ dữ liệu");
         Execute(e,"Đồng bộ dữ liệu");
         Step("Cập nhật từ máy chủ");
@@ -193,7 +193,7 @@ internal sealed partial class Session
         if (!tabs.SequenceEqual(Tabs.Take(5).Append("B2 tổng hợp").Concat(Tabs.Skip(5))))
             throw new Issue("Thứ tự biểu không khớp hướng dẫn. Không xóa.");
         Step("Đối chiếu trước khi xóa");
-        Ask($"{e.Code} · {e.Name} · {e.Period}\nTệp: {e.FileName}\n\nĐã kiểm tra tệp đúng đơn vị, hồ sơ đã trả lại, đã đồng bộ và có bản sao lưu?\nThứ tự xóa: {string.Join(" → ",Tabs)}.\nGiữ B2 tổng hợp. Chỉ xác nhận nếu đúng toàn bộ.");
+        Ask($"{e.UnitLabel} · {e.Period}\nTệp: {e.FileName}\n\nĐã kiểm tra tệp đúng đơn vị, hồ sơ đã trả lại, đã đồng bộ và có bản sao lưu?\nThứ tự xóa: {string.Join(" → ",Tabs)}.\nGiữ B2 tổng hợp. Chỉ xác nhận nếu đúng toàn bộ.");
         foreach (var tab in Tabs) Remove(e,tab);
         Import(e);
         Deliver(e);

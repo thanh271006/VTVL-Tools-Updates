@@ -10,6 +10,10 @@ function clean(item, where='') {
   const out = {};
   for(const key of Object.keys(fields)){
     const value = item[key] ?? '';
+    if(key==='unit_name'){
+      out[key]=typeof value==='string' && value.length<=180 && !/[\x00-\x1f\u202e]/.test(value) ? value.trim().normalize() : '';
+      continue;
+    }
     if (typeof value!=='string' || value.length>180 || /[\x00-\x1f\u202e]/.test(value))
       throw new Error(where+'Giá trị không hợp lệ: '+fields[key][0]+'. Dùng dạng văn bản.');
     out[key]=value.trim().normalize();
