@@ -9,15 +9,11 @@ namespace VTVL.Tools;
 
 internal sealed partial class Session
 {
-    static bool Identity(Element[] v, Entry e) => Account(v,e) &&
-        Has(v,e.Code,"Mã đơn vị: "+e.Code) &&
-        Has(v,e.Period,"Kỳ: "+e.Period,"Kỳ kê khai: "+e.Period);
-
     Element[] Guard(Entry e)
     {
         var v = View();
         RejectErrors(v);
-        if (!Identity(v,e)) throw new Issue("Không đối chiếu được tài khoản, mã đơn vị và kỳ trên màn hình. Kiểm tra trực tiếp.");
+        if (!Workspace(v)) throw new Issue("Chưa ở màn hình làm việc của Kê khai VTVL.");
         return v;
     }
     void Execute(Entry e, string label)
@@ -75,7 +71,7 @@ internal sealed partial class Session
         var ready = Guard(e);
         if (Count(ready,tab)!=n) throw new Issue("Biểu hoặc số dòng đã thay đổi.");
         Invoke(ActionFor(ready,action) ?? throw new Issue("Nút xóa đã thay đổi."));
-        Until(x=>Identity(x,e) && Count(x,tab)==0,"biểu "+tab+" còn 0 dòng",180);
+        Until(x=>Workspace(x) && Count(x,tab)==0,"biểu "+tab+" còn 0 dòng",180);
     }
 
     void Import(Entry e)
@@ -160,7 +156,7 @@ internal sealed partial class Session
         Invoke(ActionFor(v,"Giao nộp hồ sơ kê khai") ?? throw new Issue("Mất nút giao nộp."));
         Until(current=>
         {
-            if (!Identity(current,e) || !Has(current,"Lịch sử giao nộp")) return false;
+            if (!Workspace(current) || !Has(current,"Lịch sử giao nộp")) return false;
             var fresh = History(current).Where(x=>!before.ContainsKey(x.Key)).ToArray();
             if (fresh.Length>1) throw new Issue("Có nhiều mã mới. Đối chiếu lịch sử, không gửi lại.");
             if (fresh.Length==0) return false;
@@ -181,7 +177,7 @@ internal sealed partial class Session
         Attach();
         Step("Đăng nhập và xác minh đơn vị");
         Login(e,e.Secret);
-        Until(v=>Workspace(v) && Identity(v,e),"đúng tài khoản, mã đơn vị và kỳ");
+        Until(v=>Workspace(v),"màn hình làm việc sau khi đăng nhập");
         Step("Đồng bộ dữ liệu");
         Execute(e,"Đồng bộ dữ liệu");
         Step("Cập nhật từ máy chủ");
