@@ -1,225 +1,202 @@
-using FlaUI.Core;
+using System.Security.Cryptography;
+using System.Text.RegularExpressions;
 using FlaUI.Core.AutomationElements;
 using FlaUI.Core.Definitions;
-using FlaUI.UIA3;
+using static VTVL.Tools.Evidence;
+using Element = FlaUI.Core.AutomationElements.AutomationElement;
 
-namespace VTVLAppBatchTool;
+namespace VTVL.Tools;
 
-public sealed class AppAutomation : IDisposable
+internal sealed partial class Session
 {
-    private readonly UIA3Automation _automation = new();
-    private readonly string _titleFragment;
-    private readonly string _diagnosticsDir;
-    private Window? _window;
-    private string _step = "initializing";
-    public AppAutomation(string titleFragment = "HỆ THỐNG NHẬP LIỆU")
-    {
-        _titleFragment = titleFragment;
-        _diagnosticsDir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "VTVLAppBatchTool", "diagnostics");
-        Directory.CreateDirectory(_diagnosticsDir);
-    }
-    public void Dispose() => _automation.Dispose();
+    static bool Identity(Element[] v, Entry e) => Account(v,e) &&
+        Has(v,e.Code,"Mã đơn vị: "+e.Code) && Has(v,e.Name,"Đơn vị: "+e.Name) &&
+        Has(v,e.Period,"Kỳ: "+e.Period,"Kỳ kê khai: "+e.Period);
 
-    public async Task<WorkResult> RunAsync(UnitWorkItem unit, TimeSpan timeout, int maxAttempts, CancellationToken token, Action<string>? progress = null)
+    Element[] Guard(Entry e)
     {
-        var started = DateTimeOffset.Now;
-        for (var attempt = 1; attempt <= maxAttempts; attempt++)
+        var v = View();
+        RejectErrors(v);
+        if (!Identity(v,e)) throw new Issue("Không đối chiếu được tài khoản, mã, tên đơn vị và kỳ trên màn hình. Kiểm tra trực tiếp.");
+        return v;
+    }
+    void Execute(Entry e, string label)
+    {
+        Until(v => ActionFor(v,label)!=null,label);
+        Invoke(ActionFor(Guard(e),label) ?? throw new Issue("Không tìm thấy đúng nút "+label));
+    }
+    void ExecuteAndObserve(Entry e, string action, string description, params string[] success)
+    {
+        Until(v => ActionFor(v,action) != null,action);
+        var state = Guard(e);
+        if (Has(state,success)) throw new Issue("Có thông báo cũ trước khi thực hiện: " + action + ". Đóng thông báo và đối chiếu lại.");
+        Invoke(ActionFor(state,action) ?? throw new Issue("Nút vừa thay đổi: " + action));
+        Until(v => Has(v,success),description,300);
+    }
+    static Element? Tab(Element[] v, string label) => Unique(v.Where(x=> x.ControlType == ControlType.TabItem && Is(x,label)),label);
+    static bool Active(Element[] v, string tab)
+    {
+        var selected = v.Where(x=>x.ControlType==ControlType.TabItem && x.Patterns.SelectionItem.IsSupported &&
+            x.Patterns.SelectionItem.Pattern.IsSelected.Value).ToArray();
+        return selected.Length == 1 && Is(selected[0],tab) && !Is(selected[0],"B2 tổng hợp");
+    }
+    void Select(Entry e,string tab)
+    {
+        Until(v=>Tab(v,tab)!=null,tab);
+        var selector = Tab(Guard(e),tab)!;
+        Check(selector);
+        if (!selector.Patterns.SelectionItem.IsSupported) throw new Issue("Không đọc được trạng thái chọn biểu "+tab);
+        selector.Patterns.SelectionItem.Pattern.Select();
+        Until(v=>Active(v,tab),"biểu đang chọn: "+tab);
+    }
+    static int Count(Element[] v, string tab)
+    {
+        if (!Active(v,tab)) return -1;
+        var totals = v.Select(x=>Regex.Match(Label(x),@"^Tất cả\s+(\d+)$")).Where(m=>m.Success).ToList();
+        return totals.Count == 1 && int.TryParse(totals[0].Groups[1].Value,out int n) ? n : -1;
+    }
+    void Remove(Entry e,string tab)
+    {
+        Step("Kiểm tra biểu "+tab);
+        Select(e,tab);
+        Until(v=>Count(v,tab)>=0,"tổng số dòng biểu "+tab);
+        var v = Guard(e);
+        var n = Count(v,tab);
+        if (n == 0) { Step(tab+": không có dòng"); return; }
+        if (n < 0) throw new Issue("Không đọc được số dòng.");
+        var all = Unique(v.Where(x=>x.ControlType==ControlType.CheckBox && Is(x,"Chọn tất cả","Chọn tất cả dòng")), "Chọn tất cả")
+            ?? throw new Issue("Không có ô chọn tất cả được định danh tại "+tab);
+        Check(all);
+        if (!all.Patterns.Toggle.IsSupported) throw new Issue("Không kiểm tra được trạng thái chọn tất cả.");
+        if (all.Patterns.Toggle.Pattern.ToggleState.Value == ToggleState.Off) all.Patterns.Toggle.Pattern.Toggle();
+        var action = $"Xóa {n} dòng";
+        Until(x=>Count(x,tab)==n && ActionFor(x,action)!=null,action+" tại "+tab);
+        Step($"{tab}: {action} — chờ xác nhận nếu có");
+        var ready = Guard(e);
+        if (Count(ready,tab)!=n) throw new Issue("Biểu hoặc số dòng đã thay đổi.");
+        Invoke(ActionFor(ready,action) ?? throw new Issue("Nút xóa đã thay đổi."));
+        Until(x=>Identity(x,e) && Count(x,tab)==0,"biểu "+tab+" còn 0 dòng",180);
+    }
+
+    void Import(Entry e)
+    {
+        Step("Nhập từ Excel");
+        Execute(e,"Nhập từ Excel");
+        Element? dialog = null;
+        Wait(() =>
         {
-            try
-            {
-                _step = "attach_app"; Attach(timeout);
-                _step = "logout_existing_session"; await EnsureLoginScreen(timeout, token);
-                _step = "login"; await Login(unit.Username, unit.Password, timeout, token);
-                _step = "sync_from_server"; await ClickAndWait(["Đồng bộ dữ liệu", "Cập nhật từ máy chủ"], timeout, token);
-                _step = "delete_forms"; await DeleteForms(timeout, token, progress);
-                _step = "import_excel"; await ImportExcel(unit.InputFile, timeout, token);
-                _step = "commit_import"; await ClickAndWait(["Kết chuyển dữ liệu vào hồ sơ", "Kết chuyển", "Tiếp tục"], timeout, token);
-                _step = "validate_all"; await ValidateAndSend(timeout, token);
-                _step = "logout_after_submit"; await Logout(timeout, token);
-                return Result(unit, WorkStatus.Success, started, attempt, "Đã đồng bộ, xóa, nạp, kiểm tra, giao nộp và đăng xuất.");
-            }
-            catch (OperationCanceledException)
-            {
-                return Failure(unit, WorkStatus.Failed, started, attempt, "Đã dừng theo yêu cầu.", null, null);
-            }
-            catch (Exception ex) when (attempt < maxAttempts)
-            {
-                progress?.Invoke($"{unit.UnitCode}: lỗi tạm thời ở {_step}: {Sanitize(ex.Message)}; thử lại.");
-                await Task.Delay(TimeSpan.FromSeconds(attempt * 2), token);
-            }
-            catch (Exception ex)
-            {
-                var status = Classify(ex, _step);
-                var diag = Capture(unit, status, ex);
-                return Failure(unit, status, started, attempt, Sanitize(ex.Message), ex, diag);
-            }
-        }
-        return Failure(unit, WorkStatus.Failed, started, maxAttempts, "Hết số lần thử.", null, Capture(unit, WorkStatus.Failed, null));
+            dialog = Unique(api.GetDesktop().FindAllChildren(cf=>cf.ByControlType(ControlType.Window)).Concat(
+                window.FindAllChildren(cf=>cf.ByControlType(ControlType.Window))).Where(x=>
+                x.Properties.ProcessId.ValueOrDefault == pid && Visible(x) && Is(x,"Mở","Open","Chọn tệp Excel","Chọn file Excel")),"hộp mở tệp");
+            return dialog != null;
+        },"hộp chọn Excel của đúng tiến trình");
+        var controls = dialog!.FindAllDescendants().Where(Visible).ToArray();
+        var path = Unique(Edits(controls).Where(x=> x.Properties.AutomationId.ValueOrDefault == "1148" ||
+            Is(x,"File name:","Tên tệp:","Tên tệp","File name")), "Tên tệp") ?? throw new Issue("Không xác minh được ô tên tệp.");
+        Fill(path,e.FileName);
+        if (path.Patterns.Value.Pattern.Value.Value != e.FileName) throw new Issue("Đường dẫn đọc lại không khớp.");
+        Invoke(ActionFor(controls,"Mở","Open") ?? throw new Issue("Thiếu nút Mở."));
+        Step("Kiểm tra kết quả nhập và cảnh báo");
+        Until(v=> ActionFor(v,"Tiếp tục kết chuyển")!=null && Has(v,"Số dòng còn lỗi phải sửa","Số dòng còn lỗi phải sửa: 0","0 Số dòng còn lỗi phải sửa"),
+            "báo cáo nhập Excel",300);
+        var ready = Guard(e);
+        bool Zero(Element[] v) => Has(v,"Số dòng còn lỗi phải sửa: 0","0 Số dòng còn lỗi phải sửa") ||
+            v.Where(x=>Is(x,"Số dòng còn lỗi phải sửa")).Count(x=> x.Parent!=null &&
+                x.Parent.FindAllChildren().Where(Visible).Select(Label).SequenceEqual(new[]{"0","Số dòng còn lỗi phải sửa"}))==1;
+        if (!Zero(ready)) throw new Issue("Chưa xác minh số dòng lỗi bằng 0. Không kết chuyển.");
+        Ask($"{e.Code} · {e.Name} · {e.Period}\n\nKiểm tra tệp {Path.GetFileName(e.FileName)}, đủ 09 biểu, không có lỗi và đã xem cảnh báo liên kết/công thức. Xác nhận kết chuyển?");
+        Step("Kết chuyển dữ liệu");
+        ready = Guard(e);
+        if (!Zero(ready)) throw new Issue("Kết quả nhập đã thay đổi.");
+        ExecuteAndObserve(e,"Tiếp tục kết chuyển","xác nhận kết chuyển","Kết chuyển thành công","Đã kết chuyển dữ liệu vào hồ sơ","Kết chuyển dữ liệu thành công");
     }
 
-    private WorkResult Result(UnitWorkItem u, WorkStatus s, DateTimeOffset start, int attempts, string msg) => new(u, s, start, DateTimeOffset.Now, msg, _step, attempts);
-    private WorkResult Failure(UnitWorkItem u, WorkStatus s, DateTimeOffset start, int attempts, string msg, Exception? ex, string? diag) => new(u, s, start, DateTimeOffset.Now, diag is null ? msg : $"{msg} | Chẩn đoán: {diag}", _step, attempts, diag);
-
-    private void Attach(TimeSpan timeout)
+    static Dictionary<string,string> History(Element[] v)
     {
-        var end = DateTime.UtcNow + timeout;
-        while (DateTime.UtcNow < end)
+        var grid = Unique(v.Where(x=>x.ControlType is ControlType.Table or ControlType.DataGrid &&
+            Has(x.FindAllDescendants(),"Mã tra cứu") && Has(x.FindAllDescendants(),"Trạng thái")), "Lịch sử giao nộp")
+            ?? throw new Issue("Không đọc được bảng lịch sử; kiểm tra mã tra cứu trực tiếp.");
+        var columns = grid.FindAllDescendants(cf=>cf.ByControlType(ControlType.HeaderItem)).Select(Label).ToArray();
+        var code = Array.IndexOf(columns,"Mã tra cứu");
+        var status = Array.IndexOf(columns,"Trạng thái");
+        if (code<0 || status<0 || columns.Distinct().Count()!=columns.Length) throw new Issue("Thiếu tiêu đề lịch sử giao nộp.");
+        var history = new Dictionary<string,string>();
+        foreach (var row in grid.FindAllDescendants(cf=>cf.ByControlType(ControlType.DataItem)))
         {
-            var desktop = _automation.GetDesktop();
-            foreach (var element in desktop.FindAllChildren(cf => cf.ByControlType(ControlType.Window)))
-            {
-                var name = element.Properties.Name.ValueOrDefault ?? "";
-                if (name.Contains(_titleFragment, StringComparison.OrdinalIgnoreCase)) { _window = element.AsWindow(); _window.SetForeground(); return; }
-            }
-            Thread.Sleep(400);
+            var cells = row.FindAllChildren().Select(Label).ToArray();
+            if (cells.Length!=columns.Length || !Regex.IsMatch(cells[code],@"^[\p{L}\d./_-]{3,100}$") ||
+                !history.TryAdd(cells[code],cells[status])) throw new Issue("Dòng lịch sử không xác định. Không tự gửi lại.");
         }
-        throw new InvalidOperationException("Không tìm thấy cửa sổ Desktop App VTVL.");
+        if (history.Count==0 && !Has(v,"Chưa có lần giao nộp nào.","Chưa có lần giao nộp nào"))
+            throw new Issue("Chưa xác nhận được lịch sử rỗng.");
+        return history;
     }
 
-    private async Task EnsureLoginScreen(TimeSpan timeout, CancellationToken token)
+    void Deliver(Entry e)
     {
-        if (_window is null) throw new InvalidOperationException("Chưa kết nối Desktop App.");
-        if (IsLoginScreen()) return;
-        if (HasWorkspace()) { await Logout(timeout, token); return; }
-        throw new InvalidOperationException("Giao diện hiện tại không phải màn đăng nhập hoặc Trang làm việc.");
-    }
-
-    private async Task Login(string username, string password, TimeSpan timeout, CancellationToken token)
-    {
-        var end = DateTime.UtcNow + timeout;
-        while (DateTime.UtcNow < end)
+        Step("D2 · Kiểm tra toàn bộ dữ liệu");
+        Execute(e,"Nhập 09 biểu");
+        Select(e,"D2");
+        if (!Active(Guard(e),"D2")) throw new Issue("Chưa ở biểu D2.");
+        ExecuteAndObserve(e,"Kiểm tra toàn bộ dữ liệu đã kê khai","kết quả kiểm tra toàn bộ",
+            "Kiểm tra hoàn tất","Đã kiểm tra toàn bộ dữ liệu","Kiểm tra toàn bộ dữ liệu thành công");
+        Step("Đối chiếu điều kiện gửi");
+        Execute(e,"Kiểm tra và gửi");
+        Until(v=>Has(v,"Không còn lỗi phải sửa") && Has(v,"Hồ sơ đủ điều kiện gửi","Hồ sơ đủ điều kiện giao nộp","Hồ sơ sẵn sàng gửi"),
+            "đủ điều kiện giao nộp");
+        if (ActionFor(Guard(e),"Gửi dữ liệu lên máy chủ") != null)
         {
-            token.ThrowIfCancellationRequested();
-            var edits = VisibleEdits();
-            if (edits.Length == 2)
-            {
-                SetText(edits[0], username); SetText(edits[1], password);
-                var login = FindButton("Đăng nhập", "Login") ?? throw new InvalidOperationException("Không thấy nút Đăng nhập.");
-                login.Click(); await Task.Delay(900, token);
-                if (HasLoginError()) throw new InvalidOperationException("Tên đăng nhập hoặc mật khẩu không đúng.");
-                return;
-            }
-            await Task.Delay(300, token);
+            Step("Gửi dữ liệu lên máy chủ");
+            ExecuteAndObserve(e,"Gửi dữ liệu lên máy chủ","xác nhận từ máy chủ","Đã gửi dữ liệu lên máy chủ","Gửi dữ liệu thành công");
         }
-        throw new TimeoutException("Không thấy màn hình đăng nhập.");
-    }
-
-    private async Task ClickAndWait(string[] labels, TimeSpan timeout, CancellationToken token)
-    {
-        var element = FindClickable(labels) ?? throw new InvalidOperationException($"Không tìm thấy thao tác: {string.Join(" / ", labels)}");
-        element.Click(); await Task.Delay(700, token); await ConfirmIfPresent(token);
-    }
-
-    private async Task DeleteForms(TimeSpan timeout, CancellationToken token, Action<string>? progress)
-    {
-        await ClickAndWait(["Nhập 09 biểu"], timeout, token);
-        var tabs = new[] { "D2", "Dự báo", "D1", "C3", "C2", "B2 chi tiết", "B1", "A2", "C1", "A1" };
-        foreach (var tab in tabs)
+        Step("Mở lịch sử giao nộp");
+        Execute(e,"Giao nộp hồ sơ");
+        Until(v=>Has(v,"Lịch sử giao nộp") && ActionFor(v,"Giao nộp hồ sơ kê khai")!=null,"lịch sử và nút giao nộp");
+        var before = History(Guard(e));
+        Ask($"{e.Code} · {e.Name} · {e.Period}\nGói đối chiếu: {e.Package}\n\nĐã kiểm tra máy chủ và lịch sử, đúng kỳ, đúng đơn vị, chưa nộp phiên bản này. Giao nộp một lần?");
+        Step("Giao nộp — chờ mã tra cứu mới");
+        var v = Guard(e);
+        if (!History(v).OrderBy(x=>x.Key).SequenceEqual(before.OrderBy(x=>x.Key))) throw new Issue("Lịch sử đã thay đổi.");
+        Invoke(ActionFor(v,"Giao nộp hồ sơ kê khai") ?? throw new Issue("Mất nút giao nộp."));
+        Until(current=>
         {
-            token.ThrowIfCancellationRequested();
-            progress?.Invoke($"Xóa dữ liệu biểu {tab}");
-            var tabElement = FindClickable([tab]);
-            if (tabElement is null) throw new InvalidOperationException($"Không tìm thấy tab biểu {tab}.");
-            tabElement.Click(); await Task.Delay(250, token);
-            var selectAll = FindButton("Chọn tất cả", "Select all");
-            if (selectAll is not null) selectAll.Click(); else SendKeys.SendWait("^a");
-            await Task.Delay(150, token);
-            var delete = FindButton("Xóa dòng", "Xoá dòng", "Xóa");
-            if (delete is null) throw new InvalidOperationException($"Không tìm thấy nút Xóa dòng ở biểu {tab}.");
-            delete.Click(); await Task.Delay(300, token); await ConfirmIfPresent(token); await Task.Delay(450, token);
-        }
+            if (!Identity(current,e) || !Has(current,"Lịch sử giao nộp")) return false;
+            var fresh = History(current).Where(x=>!before.ContainsKey(x.Key)).ToArray();
+            if (fresh.Length>1) throw new Issue("Có nhiều mã mới. Đối chiếu lịch sử, không gửi lại.");
+            if (fresh.Length==0) return false;
+            Receipt = fresh[0].Key;
+            return fresh[0].Value is "Đã giao nộp" or "Chờ phê duyệt" or "Giao nộp thành công";
+        },"một mã tra cứu mới có trạng thái đã nộp",300);
+        Step("Kiểm tra mã tra cứu mới");
+        Ask($"Đối chiếu lịch sử: {e.Code} · {e.Name} · {e.Period}\nMã mới: {Receipt}\nĐúng người giao nộp, thời điểm, phiên bản và trạng thái trên máy chủ?");
     }
 
-    private async Task ImportExcel(string path, TimeSpan timeout, CancellationToken token)
+    internal void Run(Entry e)
     {
-        await ClickAndWait(["Nhập từ Excel"], timeout, token);
-        await Task.Delay(400, token);
-        var dialog = FindExternalDialog();
-        if (dialog is null) throw new InvalidOperationException("Không tìm thấy hộp chọn file Excel.");
-        var edits = dialog.FindAllDescendants(cf => cf.ByControlType(ControlType.Edit)).Where(IsVisible).ToArray();
-        if (edits.Length == 0) throw new InvalidOperationException("Hộp chọn file không có ô nhập đường dẫn.");
-        edits[0].AsTextBox().Text = path;
-        var open = dialog.FindAllDescendants(cf => cf.ByControlType(ControlType.Button)).FirstOrDefault(b => (b.Properties.Name.ValueOrDefault ?? "").Contains("Open", StringComparison.OrdinalIgnoreCase) || (b.Properties.Name.ValueOrDefault ?? "").Contains("Mở", StringComparison.OrdinalIgnoreCase));
-        if (open is null) throw new InvalidOperationException("Không tìm thấy nút Mở trong hộp chọn file.");
-        open.Click(); await Task.Delay(1000, token);
-    }
-
-    private async Task ValidateAndSend(TimeSpan timeout, CancellationToken token)
-    {
-        await ClickAndWait(["Kiểm tra và gửi"], timeout, token);
-        await ClickAndWait(["Kiểm tra toàn bộ dữ liệu", "Kiểm tra toàn bộ"], timeout, token);
-        await Task.Delay(700, token);
-        var text = UiText();
-        if (text.Contains("chưa đạt", StringComparison.OrdinalIgnoreCase) || text.Contains("lỗi dữ liệu", StringComparison.OrdinalIgnoreCase)) throw new InvalidOperationException("Kiểm tra toàn bộ còn lỗi dữ liệu.");
-        await ClickAndWait(["Gửi dữ liệu lên máy chủ", "Giao nộp hồ sơ", "Giao nộp hồ sơ kê khai", "Gửi"], timeout, token);
-        await Task.Delay(1000, token);
-    }
-
-    private async Task ConfirmIfPresent(CancellationToken token)
-    {
-        var text = UiText();
-        var looksLikeConfirmation = text.Contains("xác nhận", StringComparison.OrdinalIgnoreCase)
-            || text.Contains("bạn có chắc", StringComparison.OrdinalIgnoreCase)
-            || text.Contains("kết chuyển dữ liệu", StringComparison.OrdinalIgnoreCase);
-        if (!looksLikeConfirmation) return;
-        var confirm = FindButton("Xác nhận", "Đồng ý", "Có", "Tiếp tục", "Kết chuyển dữ liệu vào hồ sơ");
-        if (confirm is null) throw new InvalidOperationException("Có hộp xác nhận nhưng không nhận diện được nút xác nhận.");
-        confirm.Click(); await Task.Delay(600, token);
-    }
-
-    private async Task Logout(TimeSpan timeout, CancellationToken token)
-    {
-        var account = FindButton("Cán bộ kê khai", "Tài khoản") ?? TopRightButton();
-        if (account is null) throw new InvalidOperationException("Không tìm thấy menu tài khoản để đăng xuất.");
-        account.Click(); await Task.Delay(200, token);
-        var logout = FindButton("Đăng xuất", "Đang xuất", "Logout") ?? throw new InvalidOperationException("Không thấy nút Đăng xuất.");
-        logout.Click(); await Task.Delay(600, token);
-    }
-
-    private bool IsLoginScreen() => VisibleEdits().Length == 2 && FindButton("Đăng nhập", "Login") is not null;
-    private bool HasWorkspace() => UiText().Contains("Trang làm việc", StringComparison.OrdinalIgnoreCase) || UiText().Contains("Nhập 09 biểu", StringComparison.OrdinalIgnoreCase);
-    private bool HasLoginError() { var t = UiText(); return t.Contains("sai mật khẩu", StringComparison.OrdinalIgnoreCase) || t.Contains("không đúng", StringComparison.OrdinalIgnoreCase) || t.Contains("đăng nhập thất bại", StringComparison.OrdinalIgnoreCase); }
-    private string UiText() => string.Join(" ", (_window?.FindAllDescendants() ?? []).SelectMany(e => new[] { e.Properties.Name.ValueOrDefault, e.Properties.HelpText.ValueOrDefault }).Where(s => !string.IsNullOrWhiteSpace(s)));
-    private AutomationElement[] VisibleEdits() => (_window?.FindAllDescendants(cf => cf.ByControlType(ControlType.Edit)) ?? []).Where(IsVisible).OrderBy(e => e.BoundingRectangle.Top).ToArray();
-    private AutomationElement? FindButton(params string[] labels) => FindClickable(labels, ControlType.Button);
-    private AutomationElement? FindClickable(string[] labels, ControlType? type = null)
-    {
-        var elements = (_window?.FindAllDescendants() ?? []).Where(IsVisible).Where(e => type is null || e.ControlType == type.Value).ToArray();
-        var exact = elements.Where(e => labels.Any(l => string.Equals(e.Properties.Name.ValueOrDefault, l, StringComparison.OrdinalIgnoreCase))).ToArray();
-        if (exact.Length > 1)
-            throw new InvalidOperationException($"Có {exact.Length} điều khiển trùng nhãn: {string.Join(" / ", labels)}.");
-        if (exact.Length == 1) return exact[0];
-
-        var partial = elements.Where(e => labels.Any(l => (e.Properties.Name.ValueOrDefault ?? "").Contains(l, StringComparison.OrdinalIgnoreCase))).ToArray();
-        if (partial.Length > 1)
-            throw new InvalidOperationException($"Có {partial.Length} điều khiển gần giống nhãn: {string.Join(" / ", labels)}.");
-        return partial.SingleOrDefault();
-    }
-    private AutomationElement? FindExternalDialog()
-    {
-        var desktop = _automation.GetDesktop();
-        return desktop.FindAllChildren(cf => cf.ByControlType(ControlType.Window)).FirstOrDefault(w => { var n = w.Properties.Name.ValueOrDefault ?? ""; return n.Contains("Open", StringComparison.OrdinalIgnoreCase) || n.Contains("Mở", StringComparison.OrdinalIgnoreCase) || n.Contains("Chọn", StringComparison.OrdinalIgnoreCase); });
-    }
-    private AutomationElement? TopRightButton() => (_window?.FindAllDescendants(cf => cf.ByControlType(ControlType.Button)) ?? []).Where(IsVisible).Where(b => b.BoundingRectangle.Top < 180).OrderByDescending(b => b.BoundingRectangle.Right).FirstOrDefault();
-    private static bool IsVisible(AutomationElement e) => !e.Properties.IsOffscreen.ValueOrDefault && e.Properties.IsEnabled.ValueOrDefault && e.BoundingRectangle.Width > 0 && e.BoundingRectangle.Height > 0;
-    private static void SetText(AutomationElement e, string value) => e.AsTextBox().Text = value;
-    private static WorkStatus Classify(Exception ex, string step) => step.Contains("login") ? WorkStatus.LoginFailed : step.Contains("sync") ? WorkStatus.SyncFailed : step.Contains("delete") ? WorkStatus.DeleteFailed : step.Contains("import") || step.Contains("commit") ? WorkStatus.ImportFailed : step.Contains("validate") || step.Contains("submit") ? WorkStatus.SubmitFailed : WorkStatus.UiNotRecognized;
-    private static string Sanitize(string value) => value.Replace("password", "credential", StringComparison.OrdinalIgnoreCase);
-    private string? Capture(UnitWorkItem u, WorkStatus status, Exception? ex)
-    {
-        try
-        {
-            var safe = string.Concat((u.UnitCode + "_" + u.Username).Select(c => Path.GetInvalidFileNameChars().Contains(c) ? '_' : c));
-            var path = Path.Combine(_diagnosticsDir, $"{DateTime.Now:yyyyMMdd-HHmmss}_{safe}_{status}.ui.txt");
-            var lines = new List<string> { $"Time: {DateTimeOffset.Now:O}", $"Step: {_step}", $"Status: {status}", $"Exception: {ex?.GetType().FullName}", $"Message: {Sanitize(ex?.Message ?? "")}" };
-            if (_window is not null)
-            {
-                lines.Add($"Window: {_window.Properties.Name.ValueOrDefault}");
-                foreach (var e in _window.FindAllDescendants()) lines.Add($"{e.ControlType}: {e.Properties.Name.ValueOrDefault}");
-                _window.CaptureToFile(Path.ChangeExtension(path, ".png"));
-            }
-            File.WriteAllLines(path, lines); return path;
-        }
-        catch { return null; }
+        Receipt = "";
+        Step("Đối chiếu lại tệp trước khi chạy");
+        using var source = File.OpenRead(e.FileName);
+        if (Convert.ToHexString(SHA256.HashData(source)) != e.Hash) throw new Issue("Excel đã thay đổi. Chọn lại danh sách.");
+        if (e.Warning!="") Ask($"{e.Code} · {e.Name}\n{e.Warning}\nĐã kiểm tra các cảnh báo và muốn tiếp tục?");
+        Attach();
+        Step("Đăng nhập và xác minh đơn vị");
+        Login(e,e.Secret);
+        Until(v=>Workspace(v) && Identity(v,e),"đúng tài khoản, đơn vị và kỳ");
+        Step("Đồng bộ dữ liệu");
+        Execute(e,"Đồng bộ dữ liệu");
+        Step("Cập nhật từ máy chủ");
+        ExecuteAndObserve(e,"Cập nhật từ máy chủ","kết quả cập nhật từ máy chủ",
+            "Cập nhật từ máy chủ thành công","Đã cập nhật từ máy chủ","Đồng bộ thành công");
+        Execute(e,"Nhập 09 biểu");
+        Until(v=>Tab(v,"D2")!=null,"danh sách biểu");
+        var tabs = Guard(e).Where(x=>x.ControlType==ControlType.TabItem).Select(Label).Reverse().ToArray();
+        if (!tabs.SequenceEqual(Tabs.Take(5).Append("B2 tổng hợp").Concat(Tabs.Skip(5))))
+            throw new Issue("Thứ tự biểu không khớp hướng dẫn. Không xóa.");
+        Step("Đối chiếu trước khi xóa");
+        Ask($"{e.Code} · {e.Name} · {e.Period}\nTệp: {e.FileName}\n\nĐã kiểm tra tệp đúng đơn vị, hồ sơ đã trả lại, đã đồng bộ và có bản sao lưu?\nThứ tự xóa: {string.Join(" → ",Tabs)}.\nGiữ B2 tổng hợp. Chỉ xác nhận nếu đúng toàn bộ.");
+        foreach (var tab in Tabs) Remove(e,tab);
+        Import(e);
+        Deliver(e);
+        Logout();
     }
 }

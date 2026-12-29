@@ -1,2 +1,1 @@
-unit_code,unit_name,username,password,input_file,package_code,notes
-XA001,UBND xã A,username-001,temporary-or-new-password,C:\\VTVL\\input\\XA001.xlsx,GOI001,replace sample values
+﻿unit_code,unit_name,username,password,input_file,period,package_code

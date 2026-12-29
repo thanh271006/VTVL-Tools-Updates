@@ -1,32 +1,11 @@
-# VTVL Password Reset Tool
+# Đổi mật khẩu · 0.2.1
 
-Windows EXE đổi mật khẩu hàng loạt cho Desktop App kê khai VTVL.
+Windows x64 · Cần Microsoft Edge WebView2 Runtime và phần mềm nhập liệu riêng. Bản thử có giám sát, chưa nghiệm thu trên Windows thật. Chỉ dùng dữ liệu thử và môi trường được cấp quyền.
 
-## Chức năng hiện có
+Đóng hai công cụ VTVL cũ, chạy bộ cài cùng tên, mở từ lối tắt sau khi cài. Mở đúng một cửa sổ HỆ THỐNG NHẬP LIỆU tại màn đăng nhập. Mở công cụ, chọn tệp danh sách, kiểm tra số dòng rồi bấm Bắt đầu. Xác nhận đúng đường dẫn phần mềm chính thức trước khi tiếp tục. Không điều khiển đồng thời. Dừng ngăn thao tác tiếp theo, không thu hồi lệnh đã gửi. Nếu có lỗi, đối chiếu trạng thái trên phần mềm và máy chủ; không chạy lại cả danh sách.
 
-- Đọc danh sách `.xlsx`, `.xlsm` hoặc `.csv`.
-- Đăng nhập từng tài khoản trên Desktop App đang mở.
-- Phát hiện màn bắt buộc đổi mật khẩu.
-- Điền mật khẩu hiện tại, mật khẩu mới và xác nhận.
-- Xác minh bằng cách đăng nhập lại.
-- Đăng xuất và chuyển tài khoản tiếp theo.
-- Chạy tuần tự, thử lại lỗi tạm thời, dừng an toàn.
-- Log không chứa mật khẩu.
+Danh sách: CSV UTF-8 phân tách bằng dấu phẩy, hoặc XLSX/XLSM với đúng một trang hiển thị. Đặt mã, tài khoản, mật khẩu và kỳ ở dạng văn bản. Không dùng công thức hay dòng ẩn. Danh sách không quá 5.000 dòng. Không gửi tệp chứa mật khẩu cho người khác. Báo cáo chứa mã, tên đơn vị và tài khoản: lưu tại nơi hạn chế truy cập.
 
-## Cột bắt buộc
+Dùng accounts-template.csv. Bắt buộc username, temporary_password và new_password riêng, không trùng. Với một tài khoản có thể bỏ hẳn cột new_password và nhập khi chạy. Không dùng lại mật khẩu mặc định của phiên bản cũ. Không ghi mật khẩu vào cột ghi chú hay cột khác.
 
-- `username` hoặc `Tên đăng nhập`
-- `temporary_password` hoặc `Mật khẩu tạm`
-
-Cột khuyến nghị: `unit_code`, `unit_name`, `notes`.
-
-## Điều kiện chạy
-
-- Windows 10/11.
-- Desktop App VTVL đã cài và đang mở.
-- Tool chạy trên cùng máy Windows với Desktop App; không điều khiển được nội dung bên trong Remote Desktop bằng UI Automation thông thường.
-- Người dùng đã được cấp quyền dùng các tài khoản.
-
-## Chạy thử
-
-Bản đầu tiên nên chạy với 3 tài khoản mẫu. Kiểm tra báo cáo và trạng thái trên hệ thống trước khi chạy toàn bộ danh sách.
+Chỉ xử lý màn bắt buộc đổi có đủ nhãn và định danh. Nếu đã lưu nhưng chưa xác minh, kiểm tra trực tiếp, không thử lặp mật khẩu cũ. Khi thành công, cập nhật danh sách hồ sơ riêng bằng mật khẩu hiện hành. Nhật ký CSV và JSONL: %LOCALAPPDATA%\VTVLPasswordResetTool\logs.

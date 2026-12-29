@@ -1,6 +1,6 @@
 {
-  "version": "0.1.10",
-  "installerUrl": "https://github.com/thanh271006/VTVL-Tools-Updates/releases/download/v0.1.10/VTVLAppBatchTool-Setup.exe",
-  "sha256": "489b920195eea20774aea4c334590ce9e1f1b0e2d2e3e5852866777521bcbd5c",
-  "notes": "Sửa lỗi bridge WebView2 khiến trạng thái, log và file hiển thị undefined; giữ cơ chế cập nhật và nhật ký."
+  "version": "0.2.1",
+  "installerUrl": "https://github.com/thanh271006/VTVL-Tools-Updates/releases/download/v0.2.1/VTVLAppBatchTool-Setup.exe",
+  "sha256": "40644adc46761f55493964705dca4b046b31b0129165ec5b3cff0d75a120ba9f",
+  "notes": "Đọc trực tiếp Excel, kiểm tra mã đơn vị, A1 và D1. Nếu dùng 0.1.10, nên chọn Không, đóng cả hai ứng dụng và chạy bộ cài trực tiếp từ GitHub Releases để tránh khóa tệp."
 }

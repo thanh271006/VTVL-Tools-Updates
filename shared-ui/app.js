@@ -1,34 +1,150 @@
 (() => {
-  const mode = new URLSearchParams(location.search).get('mode') || 'password';
+  'use strict';
   const $ = id => document.getElementById(id);
-  const config = mode === 'batch' ? {
-    title: 'Xử lý hồ sơ trên ứng dụng',
-    description: 'Đăng nhập, đồng bộ, xóa biểu, nạp Excel, kiểm tra và giao nộp theo từng đơn vị.',
-    inputTitle: 'Chọn danh sách đơn vị',
-    inputSubtitle: 'Kiểm tra file và thông tin trước khi chạy hàng loạt.',
-    password: false,
-    startLabel: 'Bắt đầu xử lý hồ sơ',
-    resultTitle: 'Kết quả theo đơn vị',
-    hint: 'Xử lý tuần tự từng đơn vị · dừng tại dòng lỗi · lưu nhật ký và ảnh chẩn đoán tự động.'
-  } : {
-    title: 'Đổi mật khẩu hàng loạt',
-    description: 'Nạp danh sách tài khoản, đổi sang mật khẩu mới và xác minh từng tài khoản trước khi chuyển sang bước tiếp theo.',
-    inputTitle: 'Chuẩn bị dữ liệu',
-    inputSubtitle: 'Kiểm tra file và thông tin trước khi chạy hàng loạt.',
-    password: true,
-    startLabel: 'Bắt đầu xử lý',
-    resultTitle: 'Kết quả theo tài khoản',
-    hint: 'Mật khẩu mặc định: Hanoi@2026 · bật xác minh sau khi đổi.'
+  const batch = new URLSearchParams(location.search).get('mode') === 'batch';
+  const host = window.chrome?.webview;
+  const send = (type, data = {}) => host?.postMessage({ type, ...data });
+  const pass = $('password');
+  let dossier = null;
+  let state = { busy: true };
+  const text = (id, value) => { $(id).textContent = value ?? '—'; };
+  if (batch) {
+    text('title','Xử lý hồ sơ trên ứng dụng');
+    text('description','Đối chiếu đơn vị, đồng bộ, nhập Excel và theo dõi mã tra cứu sau khi giao nộp.');
+    text('inputTitle','Chọn hồ sơ hoặc danh sách');
+    text('pickLabel','Excel hồ sơ hoặc danh sách');
+    text('resultTitle','Kết quả theo đơn vị');
+    text('nameHead','Đơn vị');
+    $('metricTotal').previousElementSibling.textContent = 'TỔNG ĐƠN VỊ';
+  }
+  text('inputSubtitle', batch ? 'Chọn Excel gốc để xử lý một đơn vị. Nếu chạy nhiều đơn vị, chọn tệp danh sách.' :
+    'Dùng cột new_password cho từng tài khoản. Với một tài khoản, có thể nhập mật khẩu mới tại đây.');
+  text('hint',batch ? 'Xác nhận trước khi xóa, kết chuyển và giao nộp. Giữ nguyên B2 tổng hợp.' :
+    'Chỉ ghi thành công sau khi xác minh mật khẩu mới và đăng xuất.');
+  function checkDossier() {
+    const code = $('unitCode').value.trim().toUpperCase();
+    const user = $('unitUser').value.trim();
+    const same = code === dossier.code;
+    const wrongRole = /^pheduyet_/i.test(user);
+    $('copyWeb').disabled = state.busy || !same;
+    for (const id of ['unitCode','unitUser','unitPassword','reviewed'])
+      $(id).disabled = state.busy || !state.loaded;
+    let note = '', bad = false;
+    if (!state.loaded) note = 'Chọn lại tệp nếu cần thực hiện một lượt mới.';
+    else if (state.canStop) note = 'Đang xử lý hồ sơ đã đối chiếu.';
+    else if (!same) {
+      bad = !!code;
+      note = code ? 'Mã không khớp với tên tệp. Kiểm tra lại đơn vị.' : 'Nhập mã từ thông tin bàn giao để đối chiếu với tên tệp.';
+    } else if (wrongRole || /\s/.test(user)) {
+      bad = true;
+      note = wrongRole ? 'Tài khoản Bí thư chỉ dùng trên cổng. Hãy nhập tài khoản kê khai.' : 'Tài khoản không được có khoảng trắng.';
+    } else if (!user || !$('unitPassword').value.trim()) note = 'Mã khớp. Cần tài khoản và mật khẩu nhập liệu để chạy.';
+    else if (dossier.warning && !$('reviewed').checked) note = 'Mã khớp. Vui lòng kiểm tra cảnh báo bên dưới.';
+    text('directCheck',note || 'Đủ thông tin để bắt đầu. Tài khoản sẽ được kiểm tra trong phần mềm nhập liệu.');
+    $('directCheck').className = bad ? 'bad' : note ? '' : 'ok';
+    return !note;
+  }
+  const update = () => {
+    const password = !batch && state.needsPassword;
+    pass.closest('.field').hidden = !password;
+    $('input-grid').classList.toggle('batch',!password);
+    for (const id of ['chooseFile','update','togglePassword','password']) $(id).disabled = state.busy;
+    $('stop').disabled = !state.canStop;
+    $('start').disabled = state.busy || !state.loaded || (password && !pass.value.trim());
+    if (dossier) {
+      const valid = checkDossier();
+      $('start').disabled = state.busy || !state.loaded || !valid;
+    }
+    $('export').disabled = state.busy || !state.hasReport;
+    text('startLabel',state.canStop ? 'Đang xử lý…' : 'Bắt đầu xử lý');
+    document.querySelector('.recording').textContent = state.canStop ? 'Đang ghi' : 'Nhật ký';
+    document.querySelector('.input-card').setAttribute('aria-busy',String(!!state.busy));
+    if (state.version) text('topSubtitle','Phiên bản '+state.version+' · Theo dõi theo từng dòng');
   };
-  $('title').textContent = config.title; $('description').textContent = config.description; $('inputTitle').textContent = config.inputTitle; $('inputSubtitle').textContent = config.inputSubtitle; $('startLabel').textContent = config.startLabel; $('resultTitle').textContent = config.resultTitle; $('hint').innerHTML = config.hint;
-  if (!config.password) { $('password').closest('.field').style.display = 'none'; $('input-grid')?.classList.add('batch'); }
-  const post = (type, data = {}) => { if (window.chrome?.webview) window.chrome.webview.postMessage({ type, ...data }); };
-  const setStatus = (text, tone = 'ready') => { $('status').className = `status ${tone}`; $('status').innerHTML = `<i></i>${text}`; };
-  const setMetrics = data => { for (const [id, value] of Object.entries(data || {})) { const el = $(id); if (el) el.textContent = value; } };
-  const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-  const addRow = row => { $('empty').style.display = 'none'; const tr = document.createElement('tr'); tr.innerHTML = `<td>${escapeHtml(row.code)}</td><td>${escapeHtml(row.name)}</td><td><span class="state ${row.tone || ''}">${escapeHtml(row.status)}</span></td><td>${escapeHtml(row.step)}</td><td>${escapeHtml(row.attempts)}</td><td>${escapeHtml(row.message)}</td>`; $('rows').appendChild(tr); $('resultSummary').textContent = `Đang hiển thị ${$('rows').children.length} dòng gần nhất`; };
-  window.vtvlUi = { setStatus, setMetrics, addRow, clearRows: () => { $('rows').innerHTML = ''; $('empty').style.display = 'grid'; $('resultSummary').textContent = 'Đang hiển thị 0 dòng'; }, setFile: (name, count) => { $('fileName').textContent = name || 'Chưa chọn file'; $('fileCount').textContent = count ? `${count} dòng` : ''; }, appendLog: line => { const log = $('log'); if (log.textContent.startsWith('Chưa có nhật ký')) log.textContent = ''; log.textContent += `${log.textContent ? '\n' : ''}${line}`; log.scrollTop = log.scrollHeight; }, setLastUpdate: text => $('lastUpdate').textContent = text };
-  $('chooseFile').onclick = () => post('chooseFile'); $('start').onclick = () => post('start', { password: $('password').value, attempts: Number($('attempts').textContent) || 2 }); $('stop').onclick = () => post('stop'); $('update').onclick = () => post('update'); $('togglePassword').onclick = () => { const input = $('password'); input.type = input.type === 'password' ? 'text' : 'password'; }; $('export').onclick = () => post('export');
-  window.chrome?.webview?.addEventListener('message', event => { const message = event.data || {}; const payload = message.data ?? message; if (message.type === 'status') setStatus(payload.text || 'Sẵn sàng', payload.tone || 'ready'); if (message.type === 'metrics') setMetrics(payload); if (message.type === 'row') addRow(payload); if (message.type === 'log') window.vtvlUi.appendLog(payload.text || ''); if (message.type === 'file') window.vtvlUi.setFile(payload.name, payload.count); if (message.type === 'clear') window.vtvlUi.clearRows(); });
-  post('ready');
+  const hide = () => { pass.type='password'; $('togglePassword').setAttribute('aria-label','Hiện mật khẩu'); };
+  $('togglePassword').onclick = () => {
+    if (pass.type==='text') hide();
+    else { pass.type='text'; $('togglePassword').setAttribute('aria-label','Ẩn mật khẩu'); }
+  };
+  pass.oninput = update;
+  for (const id of ['unitCode','unitUser','unitPassword','reviewed']) $(id).oninput=update;
+  $('copyWeb').onclick = () => send('copyWeb',{unitCode:$('unitCode').value.trim()});
+  for (const id of ['chooseFile','update','export','stop']) $(id).onclick = () => send(id);
+  $('start').onclick = () => {
+    if ($('start').disabled) return;
+    $('start').disabled = true;
+    if (batch && dossier) {
+      send('start',{unitCode:$('unitCode').value.trim(),username:$('unitUser').value.trim(),
+        unitPassword:$('unitPassword').value,reviewed:$('reviewed').checked});
+      $('unitPassword').value='';
+    } else send('start', !batch && state.needsPassword ? { password:pass.value } : {});
+    pass.value=''; hide();
+  };
+  function metrics(data) {
+    for (const id of ['metricTotal','metricCurrent','metricCurrentNote','metricFailed','metricSuccess'])
+      if (id in data) text(id,data[id]);
+    const total = Number($('metricTotal').textContent);
+    text('metricSuccessNote',(total ? Math.floor(Number($('metricSuccess').textContent)*100/total) : 0)+'% tổng danh sách');
+  }
+  function result(row) {
+    const tr = document.createElement('tr');
+    for (const key of ['code','name','status','step','line','message']) {
+      const td = tr.insertCell();
+      const span = document.createElement('span');
+      span.textContent = row[key] || '—';
+      if (key==='status') span.className='state '+(row.tone==='success'?'success':'failed');
+      td.append(span);
+    }
+    $('empty').hidden=true;
+    $('rows').prepend(tr);
+    text('resultSummary','Đã ghi '+$('rows').children.length+' dòng');
+    if(row.tone!=='success') {
+      $('notice').hidden=false;
+      text('notice','Dòng '+row.line+' · '+row.step+' — '+row.message);
+    }
+  }
+  function receive({data:{type,data}}) {
+    text('lastUpdate','Cập nhật: '+new Date().toLocaleTimeString('vi-VN'));
+    if (type==='state') { state=data; update(); }
+    if (type==='status') {
+      $('status').className='status '+data.tone;
+      $('status').replaceChildren(document.createElement('i'),data.text);
+    }
+    if (type==='metrics') metrics(data);
+    if (type==='row') result(data);
+    if (type==='log') {
+      const log=$('log');
+      if(log.textContent.startsWith('Chưa có')) log.textContent='';
+      log.textContent=(log.textContent+data.text+'\n').slice(-24000);
+      log.scrollTop=log.scrollHeight;
+    }
+    if (type==='file') {
+      text('fileName',data.name); $('fileName').title=data.name;
+      text('fileCount',data.count+' dòng'); metrics({metricTotal:data.count});
+    }
+    if (type==='dossier' && batch) {
+      dossier=data;
+      $('direct').hidden=false;
+      text('readSummary','9 biểu và dự báo · '+data.rows+' dòng A1');
+      text('unitTitle',data.name); text('readCode',data.code); text('readPeriod','Kỳ: '+data.period);
+      text('fileCount','1 hồ sơ'); text('reviewNote',data.warning);
+      text('transferNote','Chỉ sao chép mã, tên đơn vị và kỳ. Đăng nhập tài khoản Bí thư trên cổng.');
+      $('reviewBox').hidden=!data.warning;
+      update();
+    }
+    if (type==='copied') text('transferNote','Đã sao chép mã, tên và kỳ. Mở tiện ích Chrome, dán vào ô “Nhận từ ứng dụng”.');
+    if (type==='clear') {
+      dossier=null; $('direct').hidden=true;
+      for(const id of ['unitUser','unitPassword','unitCode']) $(id).value='';
+      $('reviewed').checked=false;
+      $('rows').replaceChildren(); $('empty').hidden=false; $('notice').hidden=true;
+      text('log',''); text('resultSummary','Đã ghi 0 dòng');
+      text('fileName','Chưa chọn tệp'); $('fileName').title=''; text('fileCount','');
+      pass.value=''; hide();
+      metrics({metricTotal:0,metricCurrent:0,metricSuccess:0,metricFailed:0,metricCurrentNote:'Chưa bắt đầu'});
+    }
+  }
+  update();
+  if (host) { host.addEventListener('message',receive); send('ready'); }
+  else { text('status','Chế độ xem trước'); }
 })();

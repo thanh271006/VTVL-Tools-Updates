@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><TargetFramework>net10.0</TargetFramework><OutputType>Exe</OutputType><Nullable>enable</Nullable><ImplicitUsings>enable</ImplicitUsings></PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="ClosedXML" Version="0.104.2" />
+    <Compile Include="../../src/Shared/Inputs.cs;../../src/Shared/Dossier.cs;../../src/Shared/Audit.cs;../../src/VTVL.Update/UpdateService.cs"/>
+  </ItemGroup>
+</Project>

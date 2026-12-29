@@ -1,66 +1,63 @@
 (() => {
-  const normalize = (value) => String(value ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/đ/g, 'd').replace(/\s+/g, ' ').trim();
-  const visible = (el) => { const r = el.getBoundingClientRect(); const s = getComputedStyle(el); return r.width > 0 && r.height > 0 && s.display !== 'none' && s.visibility !== 'hidden'; };
-  const label = (el) => [el.innerText, el.getAttribute('aria-label'), el.getAttribute('title'), el.getAttribute('data-testid')].filter(Boolean).join(' ').replace(/\s+/g, ' ').trim();
-  const interactive = () => [...document.querySelectorAll('button,[role="button"],a,input[type="button"],input[type="submit"]')].filter(visible);
-  const pageText = () => document.body?.innerText?.slice(0, 40000) || '';
-  const findRows = (item) => {
-    const needles = [item.unit_code, item.unit_name, item.package_code].filter(Boolean).map(normalize);
-    if (!needles.length) return [];
-    const nodes = [...document.querySelectorAll('tr,[role="row"],li,article,[data-row-index]')].filter(visible);
-    return nodes.filter(node => { const text = normalize(node.innerText); return needles.every(n => text.includes(n)); });
+  'use strict';
+  const visible = el => {
+    const r=el.getBoundingClientRect();
+    return r.width>0 && r.height>0 && !el.closest('[hidden],[aria-hidden="true"]') &&
+      el.checkVisibility({checkOpacity:true,checkVisibilityCSS:true});
   };
-  const smallestMatchingContainer = (item) => {
-    const target = [item.unit_code, item.unit_name, item.package_code].filter(Boolean);
-    if (!target.length) return { missingTarget: true };
-    const rows = findRows(item);
-    if (rows.length === 1) return rows[0];
-    if (rows.length > 1) return { ambiguous: true, count: rows.length };
-    return { notFound: true };
+  const rows='tr,[role="row"]';
+  const interactive='button,[role="button"],a,input[type="button"],input[type="submit"]';
+  const actions={
+    scan:[], return:['Trả lại gói','Trả lại toàn gói','Trả lại hồ sơ','Trả lại'],
+    approve:['Phê duyệt','Phê duyệt hồ sơ','Phê duyệt toàn bộ gói'],
+    package_send:['Đóng gói và giao nộp','Đóng gói và gửi','Đóng gói và gửi lên cấp trên']
   };
-  const findAction = (labels, scope = document.body) => {
-    const wanted = labels.map(normalize);
-    const candidates = [...scope.querySelectorAll('button,[role="button"],a,input[type="button"],input[type="submit"]')].filter(visible);
-    const exact = candidates.filter(e => wanted.includes(normalize(label(e))));
-    if (exact.length === 1) return { element: exact[0], matches: exact.length, mode: 'exact' };
-    if (exact.length > 1) return { element: null, matches: exact.length, mode: 'ambiguous-exact' };
-    const partial = candidates.filter(e => wanted.some(w => normalize(label(e)).includes(w)));
-    if (partial.length === 1) return { element: partial[0], matches: partial.length, mode: 'partial' };
-    return { element: null, matches: partial.length, mode: partial.length ? 'ambiguous-partial' : 'missing' };
-  };
-  const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
-  const actionLabels = {
-    return: ['Trả lại toàn gói', 'Trả lại gói', 'Trả lại file cho đơn vị', 'Trả lại'],
-    approve: ['Phê duyệt toàn bộ gói', 'Phê duyệt', 'Duyệt'],
-    package_send: ['Đóng gói và giao nộp lên cấp trên', 'Đóng gói', 'Gửi lên cấp trên', 'Giao nộp lên cấp trên']
-  };
-  const scan = (item = {}) => ({
-    url: location.href,
-    title: document.title,
-    pageText: pageText().slice(0, 1000),
-    rows: findRows(item).map(row => row.innerText.slice(0, 600)),
-    actions: Object.fromEntries(Object.entries(actionLabels).map(([key, labels]) => [key, labels.map(normalize).flatMap(w => interactive().filter(e => normalize(label(e)).includes(w)).map(label))]))
-  });
-  const runAction = async (action, item) => {
-    const scope = smallestMatchingContainer(item);
-    if (scope?.missingTarget) return { ok: false, code: 'MISSING_TARGET', message: 'Phải có mã đơn vị, tên đơn vị hoặc mã gói trước khi thao tác.', scan: scan(item) };
-    if (scope?.notFound) return { ok: false, code: 'UNIT_NOT_FOUND', message: 'Không tìm thấy duy nhất đơn vị/gói trên trang hiện tại.', scan: scan(item) };
-    if (scope?.ambiguous) return { ok: false, code: 'AMBIGUOUS_UNIT', message: `Có ${scope.count} vùng khớp đơn vị/gói; không bấm tự động.`, scan: scan(item) };
-    const found = findAction(actionLabels[action] || [], scope);
-    if (!found.element) return { ok: false, code: found.mode === 'missing' ? 'ACTION_NOT_FOUND' : 'AMBIGUOUS_ACTION', message: `Không thể chọn duy nhất thao tác ${action}.`, matches: found.matches, scan: scan(item) };
-    found.element.scrollIntoView({ block: 'center', inline: 'center' });
-    found.element.click();
-    await wait(700);
-    const dialog = [...document.querySelectorAll('[role="dialog"],.modal,.ant-modal,.MuiDialog-root')].find(visible);
-    if (dialog) {
-      const confirm = findAction(['Xác nhận', 'Đồng ý', 'Phê duyệt toàn bộ gói', 'Trả lại toàn gói', 'Đóng gói và giao nộp'], dialog);
-      if (confirm.element) { confirm.element.click(); await wait(900); }
-      else if (confirm.mode !== 'missing') return { ok: false, code: 'AMBIGUOUS_CONFIRM', message: 'Hộp xác nhận có nhiều hoặc không rõ nút xác nhận.' };
+  let marks=[];
+  function review(item,action) {
+    const fail=message=>({ok:false,message});
+    if(!Object.hasOwn(actions,action)) return fail('Chưa chọn mục cần đối chiếu.');
+    if(action!=='scan' && (!item.period || !item.version || !item.group ||
+       (action==='package_send' ? !item.package_code : !item.unit_code)))
+      return fail('Cần kỳ, nhóm A/B, phiên bản và mã đơn vị (hoặc mã gói khi đóng gói).');
+    if([...document.querySelectorAll('dialog[open],[role="dialog"],.modal,.ant-modal')].some(visible))
+      return fail('Đóng hộp thoại trên cổng trước khi tìm.');
+    const hits=[];
+    for(const table of document.querySelectorAll('table,[role="grid"],[role="table"]')){
+      const local=[...table.querySelectorAll(rows)].filter(r=>r.closest('table,[role="grid"],[role="table"]')===table && visible(r));
+      const headers=local.filter(r=>r.querySelector('th,[role="columnheader"]'));
+      if(headers.length!==1)continue;
+      const cells=r=>[...r.querySelectorAll('th,td,[role="gridcell"],[role="cell"],[role="columnheader"]')].filter(c=>c.closest(rows)===r);
+      const cols=cells(headers[0]).map(el=>column(el.innerText));
+      const keys=Object.keys(item).filter(k=>item[k]);
+      if(keys.some(k=>cols.indexOf(k)<0 || cols.indexOf(k)!==cols.lastIndexOf(k))) continue;
+      for(const row of local.filter(r=>r!==headers[0])) {
+        const values=cells(row);
+        if(values.length!==cols.length || values.some(c=>c.colSpan>1 || c.rowSpan>1)) continue;
+        if(keys.every(k=>{
+          const cell=values[cols.indexOf(k)];
+          return visible(cell) && norm(cell.innerText)===norm(item[k]);
+        })) hits.push(row);
+      }
     }
-    return { ok: true, code: 'DONE', action, item, url: location.href, afterText: pageText().slice(-1200) };
-  };
-  chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
-    if (message?.type === 'VTVL_SCAN') { sendResponse({ ok: true, data: scan(message.item || {}) }); return; }
-    if (message?.type === 'VTVL_ACTION') { runAction(message.action, message.item || {}).then(sendResponse); return true; }
+    if(hits.length!==1) return fail(hits.length?'Trùng nhiều dòng khớp. Hãy lọc thêm.':'Không có dòng khớp đủ cột trên trang hiện tại.');
+    let el=hits[0];
+    if(action!=='scan') {
+      const matches=[...el.querySelectorAll(interactive)].filter(b=>{
+        const labels=[b.innerText,b.getAttribute('aria-label'),b.title,b.value].map(norm).filter(Boolean);
+        return b.closest(rows)===el && visible(b) && !b.matches(':disabled,[aria-disabled="true"]') &&
+          labels.length && labels.every(s=>actions[action].map(norm).includes(s));
+      });
+      if(matches.length!==1) return fail('Không xác định được duy nhất nút đúng nhãn trên dòng.');
+      el=matches[0];
+    }
+    el.scrollIntoView({block:'center',inline:'nearest'});
+    marks.push(el.animate([{outline:'3px solid #2563eb'},{outline:'3px solid #2563eb'}],12000));
+    return {ok:true,message:'Đã đánh dấu trên trang. Chưa thực hiện nghiệp vụ.'};
+  }
+  chrome.runtime.onMessage.addListener((msg,sender,reply)=>{
+    if(sender.id!==chrome.runtime.id || msg?.type!=='REVIEW') return;
+    marks.forEach(m=>m.cancel());marks=[];
+    try { reply(review(clean(msg.item),msg.action)); }
+    catch { reply({ok:false,message:'Không đọc được giao diện. Cần đối chiếu thủ công.'}); }
   });
 })();

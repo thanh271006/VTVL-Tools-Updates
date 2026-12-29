@@ -1,7 +1,7 @@
 {
-  "version": "0.1.10",
-  "downloadUrl": "https://github.com/thanh271006/VTVL-Tools-Updates/releases/download/v0.1.10/VTVLWebAssistant-0.1.10.zip",
-  "releaseUrl": "https://github.com/thanh271006/VTVL-Tools-Updates/releases/tag/v0.1.10",
-  "sha256": "c8a62b276b170a20aac7840c9747cd0275246d55f2cf57e7248a3aef96fa5016",
-  "notes": "Sửa payload UI WebView2 ở hai app và đồng bộ extension cùng bản phát hành 0.1.10."
+  "version": "0.2.1",
+  "downloadUrl": "https://github.com/thanh271006/VTVL-Tools-Updates/releases/download/v0.2.1/VTVLWebAssistant-0.2.1.zip",
+  "releaseUrl": "https://github.com/thanh271006/VTVL-Tools-Updates/releases/tag/v0.2.1",
+  "sha256": "414f9308d32dc9dc3d62396c7fb2987729324c2cf58c58fbffbf7fb8e4f2db2f",
+  "notes": "Nhận mã, tên và kỳ từ ứng dụng. Giải nén ZIP và nạp lại tiện ích trên Chrome."
 }

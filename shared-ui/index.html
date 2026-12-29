@@ -2,38 +2,62 @@
 <html lang="vi">
 <head>
   <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>VTVL Tools</title>
+  <title>Công cụ VTVL</title>
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
   <header class="topbar">
     <div class="brand-lockup">
-      <div class="brand-logo" aria-hidden="true">VTVL</div>
+      <img class="brand-logo" src="logo.png" alt="VTVL">
       <div class="brand-copy"><strong>Không gian xử lý tập trung</strong><span id="topSubtitle">Theo dõi tiến độ và xử lý lỗi theo từng đơn vị</span></div>
     </div>
-    <div class="top-actions"><span id="status" class="status ready"><i></i>Sẵn sàng</span><button id="update" class="button ghost" type="button" aria-label="Kiểm tra cập nhật"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8.1 8.1 0 0 0-14.9-4M4 5v5h5M4 13a8.1 8.1 0 0 0 14.9 4M20 19v-5h-5"/></svg><span>Cập nhật</span></button></div>
+    <div class="top-actions"><span id="status" role="status" class="status ready"><i></i>Sẵn sàng</span><button id="update" class="button ghost" type="button" aria-label="Kiểm tra cập nhật"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8.1 8.1 0 0 0-14.9-4M4 5v5h5M4 13a8.1 8.1 0 0 0 14.9 4M20 19v-5h-5"/></svg><span>Cập nhật</span></button></div>
   </header>
   <main>
     <section class="hero"><div><span class="badge"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg> Quy trình có kiểm soát</span><h1 id="title">Đổi mật khẩu hàng loạt</h1><p id="description">Nạp danh sách tài khoản, đổi sang mật khẩu mới và xác minh từng tài khoản trước khi chuyển sang bước tiếp theo.</p></div><span class="last-update"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span id="lastUpdate">Cập nhật lần cuối: —</span></span></section>
     <section class="card input-card">
-      <div class="card-heading"><div class="heading-left"><span class="step-number">1</span><div><h2 id="inputTitle">Chuẩn bị dữ liệu</h2><p id="inputSubtitle">Kiểm tra file và thông tin trước khi chạy hàng loạt.</p></div></div><span class="local-note"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 5 6v5c0 4.7 2.9 8.8 7 10 4.1-1.2 7-5.3 7-10V6l-7-3Z"/><path d="m9 12 2 2 4-4"/></svg> Dữ liệu chỉ lưu trên máy này</span></div>
+      <div class="card-heading"><div class="heading-left"><span class="step-number">1</span><div><h2 id="inputTitle">Chuẩn bị dữ liệu</h2><p id="inputSubtitle">Kiểm tra file và thông tin trước khi chạy hàng loạt.</p></div></div><span class="local-note"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 5 6v5c0 4.7 2.9 8.8 7 10 4.1-1.2 7-5.3 7-10V6l-7-3Z"/><path d="m9 12 2 2 4-4"/></svg> Nhật ký lưu trên máy này</span></div>
       <div id="input-grid" class="input-grid">
-        <label class="field file-field"><span>File danh sách</span><div class="file-control"><svg class="icon muted-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6M8 13h8M8 17h6"/></svg><strong id="fileName">Chưa chọn file</strong><small id="fileCount"></small><button id="chooseFile" class="button ghost small" type="button"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10l5-7 5 7M5 21h14"/></svg> Chọn file</button></div></label>
-        <label class="field"><span id="passwordLabel">Mật khẩu mới</span><div class="text-control"><input id="password" type="password" value="Hanoi@2026" autocomplete="new-password"><button id="togglePassword" class="icon-button" type="button" aria-label="Hiện mật khẩu"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12Z"/><circle cx="12" cy="12" r="2.5"/></svg></button></div></label>
-        <label class="field"><span>Số lần thử</span><div class="text-control static"><strong id="attempts">2</strong><small>lần</small></div></label>
+        <label class="field file-field"><span id="pickLabel">Tệp danh sách</span><div class="file-control"><svg class="icon muted-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6M8 13h8M8 17h6"/></svg><strong id="fileName">Chưa chọn tệp</strong><small id="fileCount"></small><button id="chooseFile" class="button ghost small" type="button"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10l5-7 5 7M5 21h14"/></svg> Chọn tệp</button></div></label>
+        <label class="field"><span id="passwordLabel">Mật khẩu mới</span><div class="text-control"><input id="password" aria-label="Mật khẩu mới" type="password" value="" autocomplete="new-password"><button id="togglePassword" class="icon-button" type="button" aria-label="Hiện mật khẩu"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12Z"/><circle cx="12" cy="12" r="2.5"/></svg></button></div></label>
+        <label class="field"><span>Khi có lỗi</span><div class="text-control static"><strong>Dừng tại dòng lỗi</strong></div></label>
       </div>
-      <div class="action-row"><button id="start" class="button primary large" type="button"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m8 5 11 7-11 7V5Z"/></svg><span id="startLabel">Bắt đầu xử lý</span></button><button id="stop" class="button danger large" type="button" disabled><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="1"/></svg> Dừng</button><span id="hint" class="hint">Mật khẩu mặc định: <strong>Hanoi@2026</strong> · bật xác minh sau khi đổi.</span></div>
+      <section id="direct" hidden aria-labelledby="unitTitle">
+        <div class="dossier-summary">
+          <div>
+            <span class="caption" id="readSummary"></span>
+            <h2 id="unitTitle"></h2>
+            <div class="detail"><strong id="readCode"></strong><span id="readPeriod"></span></div>
+          </div>
+          <button id="copyWeb" class="button small ghost" type="button" disabled>Sao chép cho Chrome</button>
+        </div>
+        <div id="transferNote" role="status">Chỉ sao chép mã, tên đơn vị và kỳ. Đăng nhập tài khoản Bí thư trên cổng.</div>
+        <div class="dossier-fields">
+          <label class="field"><span>Mã đơn vị cần xử lý</span><div class="text-control"><input id="unitCode" maxlength="50" autocomplete="off" spellcheck="false" placeholder="Dán mã để đối chiếu"></div></label>
+          <label class="field"><span>Tài khoản nhập liệu</span><div class="text-control"><input id="unitUser" maxlength="180" autocomplete="off" spellcheck="false" placeholder="kekhai_…"></div></label>
+          <label class="field"><span>Mật khẩu nhập liệu</span><div class="text-control"><input id="unitPassword" type="password" autocomplete="off" maxlength="1024" placeholder="Mật khẩu hiện hành"></div></label>
+        </div>
+        <div id="directCheck" role="status"></div>
+        <div id="reviewBox" hidden>
+          <strong>Cần đối chiếu</strong>
+          <p id="reviewNote"></p>
+          <label><input type="checkbox" id="reviewed"> Tôi đã kiểm tra các vị trí trên và xác nhận đúng hồ sơ.</label>
+        </div>
+      </section>
+      <div class="action-row"><button id="start" disabled class="button primary large" type="button"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m8 5 11 7-11 7V5Z"/></svg><span id="startLabel">Bắt đầu xử lý</span></button><button id="stop" class="button danger large" type="button" disabled><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="1"/></svg> Dừng</button><span id="hint" class="hint">Xác minh sau khi đổi.</span></div>
     </section>
+    <div hidden id="notice" role="alert"></div>
     <section class="stats-grid" aria-label="Tổng quan tiến độ">
-      <article class="stat-card"><div><span>TỔNG TÀI KHOẢN</span><b id="metricTotal">0</b><small>Đã nạp từ file</small></div><svg class="stat-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 20v-1a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v1M9.5 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM21 20v-1a4 4 0 0 0-3-3.9M16.5 3.1a4 4 0 0 1 0 7.8"/></svg></article>
+      <article class="stat-card"><div><span>TỔNG TÀI KHOẢN</span><b id="metricTotal">0</b><small>Đã nạp từ tệp</small></div><svg class="stat-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 20v-1a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v1M9.5 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM21 20v-1a4 4 0 0 0-3-3.9M16.5 3.1a4 4 0 0 1 0 7.8"/></svg></article>
       <article class="stat-card success"><div><span>THÀNH CÔNG</span><b id="metricSuccess">0</b><small id="metricSuccessNote">0% tổng danh sách</small></div><svg class="stat-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg></article>
-      <article class="stat-card failed"><div><span>CẦN XỬ LÝ</span><b id="metricFailed">0</b><small>Dừng tại đơn vị lỗi</small></div><svg class="stat-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/></svg></article>
-      <article class="stat-card current"><div><span>ĐANG XỬ LÝ</span><b id="metricCurrent">0</b><small id="metricCurrentNote">Chưa bắt đầu</small></div><svg class="stat-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6v6l4 2"/><circle cx="12" cy="12" r="9"/></svg></article>
+      <article class="stat-card failed"><div><span>CẦN XỬ LÝ</span><b id="metricFailed">0</b><small>Dừng tại dòng lỗi</small></div><svg class="stat-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/></svg></article>
+      <article class="stat-card current"><div><span>TIẾN ĐỘ</span><b id="metricCurrent">0</b><small id="metricCurrentNote">Chưa bắt đầu</small></div><svg class="stat-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6v6l4 2"/><circle cx="12" cy="12" r="9"/></svg></article>
     </section>
     <section class="work-grid">
-      <article class="card results-card"><div class="result-heading"><div><h2 id="resultTitle">Kết quả theo tài khoản</h2><p>Theo dõi từng đơn vị và bước lỗi gần nhất.</p></div><button id="export" class="button ghost small" type="button"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg> Xuất báo cáo</button></div><div class="table-wrap"><table><thead><tr><th>Mã đơn vị</th><th>Đơn vị</th><th>Trạng thái</th><th>Bước gần nhất</th><th>Lần thử</th><th>Thông báo</th></tr></thead><tbody id="rows"></tbody></table><div id="empty" class="empty">Chưa có kết quả<br><small>Chọn file danh sách rồi bấm “Bắt đầu xử lý”.</small></div></div><div class="result-footer"><span id="resultSummary">Đang hiển thị 0 dòng</span><span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg> Dừng tại dòng lỗi</span></div></article>
-      <article class="log-card"><div class="log-heading"><div><h2>Nhật ký chi tiết</h2><p>Cập nhật theo thời gian thực</p></div><span class="recording"><i></i>Đang ghi</span></div><pre id="log">Chưa có nhật ký. Khi bắt đầu, từng bước xử lý sẽ hiển thị tại đây.</pre><div class="log-note"><strong>Khi chưa chạy:</strong> nhật ký hiển thị hướng dẫn bắt đầu thay vì để trống.</div></article>
+      <article class="card results-card"><div class="result-heading"><div><h2 id="resultTitle">Kết quả theo tài khoản</h2><p>Theo dõi từng đơn vị và bước lỗi gần nhất.</p></div><button id="export" disabled class="button ghost small" type="button"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg> Xuất báo cáo</button></div><div class="table-wrap"><table><thead><tr><th>Mã đơn vị</th><th id="nameHead">Tài khoản</th><th>Trạng thái</th><th>Bước gần nhất</th><th>Dòng</th><th>Thông báo</th></tr></thead><tbody id="rows"></tbody></table><div id="empty" class="empty">Chưa có kết quả<br><small>Chọn danh sách để kiểm tra trước khi chạy.</small></div></div><div class="result-footer"><span id="resultSummary">Đang hiển thị 0 dòng</span><span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg> Dừng tại dòng lỗi</span></div></article>
+      <article class="log-card"><div class="log-heading"><div><h2>Nhật ký chi tiết</h2><p>Cập nhật theo thời gian thực</p></div><span class="recording"><i></i>Chờ chạy</span></div><pre id="log">Chưa có nhật ký. Khi bắt đầu, từng bước xử lý sẽ hiển thị tại đây.</pre><div class="log-note">Khi gặp lỗi, đối chiếu trạng thái thực tế trước khi chạy lại. Nhật ký không lưu mật khẩu.</div></article>
     </section>
   </main>
   <script src="app.js"></script>

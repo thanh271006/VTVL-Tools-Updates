@@ -1,8 +1,7 @@
-# VTVL Tools Updates
+# VTVL 0.2.1 · Bản thử có giám sát
 
-Release manifests and installer packages for VTVL desktop tools.
+Xem [hướng dẫn](docs/TOOLS.md) và [biên bản kiểm thử](docs/QA-0.2.1.md). Hai ứng dụng Windows x64 dùng WebView2 và giao diện nội bộ. Tiện ích Chrome hỗ trợ đối chiếu, không tự xác nhận nghiệp vụ.
 
-- Password Reset Tool: `updates/password-reset.json`
-- Desktop App Batch Tool: `updates/app-batch.json`
+[Tải trọn bộ Windows và Chrome](https://github.com/thanh271006/VTVL-Tools-Updates/releases/download/v0.2.1/VTVL-Tools-0.2.1.zip) · [Bản phát hành và SHA-256](https://github.com/thanh271006/VTVL-Tools-Updates/releases/tag/v0.2.1)
 
-The installers are distributed as GitHub Release assets. Each manifest includes the release URL and SHA-256 checksum.
+Nếu đang dùng 0.1.10, đóng cả hai ứng dụng và chạy trực tiếp từng bộ cài mới để tránh khóa tệp. Với Chrome, giải nén tiện ích và nạp lại. Chưa nghiệm thu đầu cuối trên Windows và cổng thật.

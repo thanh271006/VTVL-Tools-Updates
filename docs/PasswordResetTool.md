@@ -1,41 +1,11 @@
-# PasswordResetTool
+# Đổi mật khẩu · 0.2.1
 
-## Mục tiêu
+Windows x64 · Cần Microsoft Edge WebView2 Runtime và phần mềm nhập liệu riêng. Bản thử có giám sát, chưa nghiệm thu trên Windows thật. Chỉ dùng dữ liệu thử và môi trường được cấp quyền.
 
-Tách riêng bước đổi mật khẩu hàng loạt cho Desktop App VTVL. Mỗi tài khoản được xử lý tuần tự; tool không ghi mật khẩu vào log.
+Đóng hai công cụ VTVL cũ, chạy bộ cài cùng tên, mở từ lối tắt sau khi cài. Mở đúng một cửa sổ HỆ THỐNG NHẬP LIỆU tại màn đăng nhập. Mở công cụ, chọn tệp danh sách, kiểm tra số dòng rồi bấm Bắt đầu. Xác nhận đúng đường dẫn phần mềm chính thức trước khi tiếp tục. Không điều khiển đồng thời. Dừng ngăn thao tác tiếp theo, không thu hồi lệnh đã gửi. Nếu có lỗi, đối chiếu trạng thái trên phần mềm và máy chủ; không chạy lại cả danh sách.
 
-## Luồng
+Danh sách: CSV UTF-8 phân tách bằng dấu phẩy, hoặc XLSX/XLSM với đúng một trang hiển thị. Đặt mã, tài khoản, mật khẩu và kỳ ở dạng văn bản. Không dùng công thức hay dòng ẩn. Danh sách không quá 5.000 dòng. Không gửi tệp chứa mật khẩu cho người khác. Báo cáo chứa mã, tên đơn vị và tài khoản: lưu tại nơi hạn chế truy cập.
 
-1. Đọc `.xlsx`, `.xlsm` hoặc `.csv`.
-2. Tìm cửa sổ Desktop App có tiêu đề `HỆ THỐNG NHẬP LIỆU`.
-3. Nếu còn phiên cũ, mở menu tài khoản và chọn `Đăng xuất`.
-4. Điền tên đăng nhập và mật khẩu tạm ở màn hình đăng nhập.
-5. Nếu xuất hiện `Bắt buộc đổi mật khẩu`, điền mật khẩu hiện tại, mật khẩu mới, nhập lại mật khẩu mới và lưu.
-6. Chờ `Trang làm việc` rồi đăng xuất.
-7. Sang tài khoản tiếp theo.
+Dùng accounts-template.csv. Bắt buộc username, temporary_password và new_password riêng, không trùng. Với một tài khoản có thể bỏ hẳn cột new_password và nhập khi chạy. Không dùng lại mật khẩu mặc định của phiên bản cũ. Không ghi mật khẩu vào cột ghi chú hay cột khác.
 
-## Chế độ lỗi
-
-- Mỗi tài khoản được thử lại theo số lần cấu hình, mặc định 2 lần.
-- Lỗi tạm thời được thử lại với thời gian chờ tăng dần.
-- Lỗi không nhận diện được giao diện hoặc tài khoản không vào được sẽ ghi trạng thái riêng và tiếp tục tài khoản sau.
-- Log JSONL chỉ ghi metadata, không ghi `temporary_password` hoặc `new_password`.
-
-## Giới hạn bản đầu
-
-- Desktop App phải chạy trực tiếp trên Windows cùng máy với tool.
-- Không tự xử lý CAPTCHA/OTP.
-- Không tự đổi địa chỉ máy chủ.
-- Cần chạy thử với một nhóm nhỏ trước khi xử lý toàn bộ danh sách.
-- Vì app là giao diện WebView, selectors UIA có thể cần hiệu chỉnh nếu bản app thay đổi cấu trúc.
-
-## Báo cáo lỗi chi tiết
-
-Mỗi tài khoản lỗi tạo:
-
-- một dòng trong JSONL;
-- một dòng trong CSV;
-- file `.ui.txt` chứa bước lỗi, loại exception, tiêu đề cửa sổ và cây điều khiển nhìn thấy;
-- file `.png` chụp cửa sổ tại thời điểm lỗi.
-
-Log được lưu ở `%LOCALAPPDATA%\\VTVLPasswordResetTool\\logs`; chẩn đoán giao diện ở `%LOCALAPPDATA%\\VTVLPasswordResetTool\\diagnostics`. Mật khẩu tạm và mật khẩu mới không được ghi vào các file này.
+Chỉ xử lý màn bắt buộc đổi có đủ nhãn và định danh. Nếu đã lưu nhưng chưa xác minh, kiểm tra trực tiếp, không thử lặp mật khẩu cũ. Khi thành công, cập nhật danh sách hồ sơ riêng bằng mật khẩu hiện hành. Nhật ký CSV và JSONL: %LOCALAPPDATA%\VTVLPasswordResetTool\logs.

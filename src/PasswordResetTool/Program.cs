@@ -1,27 +1,24 @@
+using VTVL.Update;
+using VTVL.Tools;
+
 namespace PasswordResetTool;
 
-using VTVL.Update;
-
-static class Program
+internal static class Program
 {
-    /// <summary>
-    ///  The main entry point for the application.
-    /// </summary>
     [STAThread]
-    static void Main(string[] args)
+    static void Main()
     {
-        // To customize application configuration such as set high DPI settings or default font,
-        // see https://aka.ms/applicationconfiguration.
-        if (UpdateRunner.TryHandle(args)) return;
         try
         {
             ApplicationConfiguration.Initialize();
-            Application.Run(new Form1());
+            using var single = new Mutex(true, @"Local\VTVL-Tools-" + Tool.Key, out var first);
+            if (!first) { MessageBox.Show("Công cụ này đang mở."); return; }
+            Application.Run(new Dashboard());
         }
         catch (Exception ex)
         {
-            StartupDiagnostics.Write(ex, "VTVLPasswordResetTool");
-            MessageBox.Show($"Không thể mở VTVL Password Reset Tool.\n\n{ex.Message}\n\nLog: {StartupDiagnostics.PathFor("VTVLPasswordResetTool")}", "Lỗi khởi động", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            StartupDiagnostics.Write(ex, Tool.Key);
+            MessageBox.Show($"Không thể khởi động. Xem nhật ký tại {StartupDiagnostics.PathFor(Tool.Key)}", "VTVL");
         }
     }
 }
