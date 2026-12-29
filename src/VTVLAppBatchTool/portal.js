@@ -33,6 +33,11 @@
   }
   if(hits.length!==1)return fail(hits.length?'multiple':'missing');
   const row=hits[0];
+  const rowText=norm(row.innerText);
+  if(/đã trả lại|bị trả lại|yêu cầu bổ sung|đã yêu cầu bổ sung/.test(rowText)) {
+    row.setAttribute('data-vtvl-acted','already-returned');
+    return 'already-returned';
+  }
   if(row!==previous){
     clear();
     row.setAttribute('data-vtvl-review','1');

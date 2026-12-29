@@ -63,6 +63,7 @@ internal sealed class Portal : Form
                 "login"=>"Đăng nhập tài khoản Bí thư trên cổng rồi mở danh sách hồ sơ.",
                 "dialog"=>"Đang mở hộp thoại. Kiểm tra thông tin và quyết định trực tiếp trên cổng.",
                 "found"=>"Đã đánh dấu một dòng khớp mã và kỳ trên trang này. Kiểm tra nhóm và phiên bản trước khi thao tác.",
+                "already-returned"=>"Hồ sơ đã ở trạng thái trả lại/yêu cầu bổ sung · bỏ qua, không trả lại lần hai.",
                 "multiple"=>"Có nhiều hồ sơ khớp. Lọc theo nhóm và phiên bản.",
                 _=>"Mở danh sách hồ sơ có cột Mã đơn vị và Kỳ. Chưa thấy dòng khớp trên trang này."
             };
