@@ -94,6 +94,10 @@ try
     Assert(report.Csv!=new Audit(folder).Csv,"independent runs");
     Assert(!Evidence.Tabs.Contains("B2 tổng hợp") && Evidence.Tabs.Contains("B2 chi tiết"),"exclude aggregate B2");
     Assert(Evidence.Blocked("Hồ sơ chưa gửi được") && !Evidence.Blocked("Không còn lỗi phải sửa"),"validation conflict");
+    const string rejected = "Tên đăng nhập hoặc mật khẩu không đúng.";
+    Assert(Evidence.AuthenticationError(rejected,true)!.Contains("chưa gửi"),"existing error before input");
+    Assert(Evidence.AuthenticationError(rejected,false) == "VTVL báo tên đăng nhập hoặc mật khẩu không đúng.","invalid credentials do not imply lockout");
+    Assert(Evidence.AuthenticationError("Tài khoản bị khóa",false)!.Contains("bị khóa"),"explicit lockout");
     var conf=UpdateService.Settings("app-batch");
     var manifest=new UpdateManifest("0.2.1","https://github.com/thanh271006/VTVL-Tools-Updates/releases/download/v0.2.1/VTVLAppBatchTool-Setup.exe",new string('0',64),"");
     UpdateService.Validate(manifest,conf);

@@ -39,6 +39,15 @@ internal sealed class Audit
 
 internal static class Evidence
 {
+    internal static string? AuthenticationError(string label, bool beforeInput)
+    {
+        var text = Exact(label);
+        var message = text.Contains("BỊ KHÓA") ? "VTVL báo tài khoản bị khóa." :
+            text.Contains("TÊN ĐĂNG NHẬP HOẶC MẬT KHẨU KHÔNG ĐÚNG") || text.Contains("SAI MẬT KHẨU")
+                ? "VTVL báo tên đăng nhập hoặc mật khẩu không đúng." : null;
+        if (message == null) return null;
+        return beforeInput ? "Thông báo có sẵn trước khi nhập. Lượt này chưa gửi đăng nhập. " + message : message;
+    }
     internal static string Exact(string text) => text.Trim().Normalize().ToUpperInvariant();
     internal static readonly string[] Tabs = ["D2", "Dự báo", "D1", "C3", "C2", "B2 chi tiết", "B1", "A2", "C1", "A1"];
     internal static bool Blocked(string label)

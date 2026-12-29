@@ -73,14 +73,15 @@ internal sealed partial class Session(CancellationToken token, Action<string> pr
         && ActionFor(view,"Đăng nhập","Login") != null;
     static bool Workspace(Element[] view) => Has(view,"Trang làm việc","Nhập 09 biểu") && !LoginPage(view);
     static bool Account(Element[] view,Entry e) => Has(view,e.User,"Tài khoản: "+e.User,"Tên đăng nhập: "+e.User);
-    static void RejectErrors(Element[] view)
+    static void RejectErrors(Element[] view, bool beforeInput = false)
     {
         foreach (var el in view.Where(e => e.ControlType is ControlType.Text or ControlType.Window))
         {
             var text = Label(el);
+            if (AuthenticationError(text,beforeInput) is string reason) throw new Issue(reason);
             if (Blocked(text))
                 throw new Issue(Exact(text).Contains("MẬT KHẨU") || Exact(text).Contains("KHÓA") ?
-                    "Phần mềm báo lỗi xác thực hoặc tài khoản bị khóa. Không thử lại." :
+                    "Phần mềm báo lỗi xác thực. Không thử lại." :
                     "Phần mềm báo lỗi hoặc hồ sơ chưa đủ điều kiện. Đọc thông báo tại cửa sổ nhập liệu.");
         }
     }
@@ -189,7 +190,7 @@ internal sealed partial class Session(CancellationToken token, Action<string> pr
     void Login(Entry e, string password)
     {
         var view = View();
-        RejectErrors(view);
+        RejectErrors(view, beforeInput: true);
         if (!LoginPage(view)) throw new Issue("Không nhận diện đúng hai trường đăng nhập.");
         var edits = Edits(view);
         var user = edits.Single(x=>!x.Properties.IsPassword.ValueOrDefault);
