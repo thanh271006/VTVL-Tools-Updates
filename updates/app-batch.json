@@ -1,6 +1,6 @@
 {
-  "version": "0.2.5",
-  "installerUrl": "https://github.com/thanh271006/VTVL-Tools-Updates/releases/download/v0.2.5/VTVLAppBatchTool-Setup.exe",
-  "sha256": "0fabc238cbf15b89a5ffc882dc4feb19cece50141b87319a458d1dc5994091e5",
-  "notes": "Tách thư mục cài và lối tắt, sửa thông báo kiểm tra cửa sổ và chờ giao diện tải. Nếu ô nhập thuộc tiến trình chưa xác minh, công cụ vẫn dừng. Đóng hai công cụ trước khi cài trực tiếp. Không chạy trình gỡ cài đặt chung 0.2.4."
+  "version": "0.2.6",
+  "installerUrl": "https://github.com/thanh271006/VTVL-Tools-Updates/releases/download/v0.2.6/VTVLAppBatchTool-Setup.exe",
+  "sha256": "d8a624223ae6b05cafcf49785bca7491e3685c7a1a3e85b074a40b7c307688ae",
+  "notes": "Cập nhật kênh kiểm tra để luôn lấy manifest mới từ GitHub. Vẫn dừng nếu ô nhập thuộc tiến trình chưa xác minh."
 }
