@@ -1,4 +1,4 @@
-# Đổi mật khẩu · 0.2.5
+# Đổi mật khẩu · 0.2.6
 
 Nếu ô nhập thuộc tiến trình khác, công cụ dừng trước khi điền dữ liệu. Hãy sử dụng chức năng chính thức trong Kê khai VTVL để thao tác thủ công. Không gửi mật khẩu hoặc tệp tài khoản khi báo lỗi.
 
