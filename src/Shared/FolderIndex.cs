@@ -13,12 +13,26 @@ internal sealed record FolderItem(string Folder, Dossier? Data, string User, str
             try
             {
                 if(File.GetAttributes(dir).HasFlag(FileAttributes.ReparsePoint)) throw new Issue("Bỏ qua liên kết.");
-                var files = Directory.GetFiles(dir).Where(f=>!Path.GetFileName(f).StartsWith("~$") &&
-                    Path.GetExtension(f).ToLowerInvariant() is ".xlsx" or ".xlsm").ToArray();
-                if(files.Length!=2) throw new Issue("Cần đúng hai Excel.");
+                var files = Directory.GetFiles(dir).Where(f=>!Path.GetFileName(f).StartsWith("~$")).ToArray();
+                var excel=files.Where(f=>Path.GetExtension(f).ToLowerInvariant() is ".xlsx" or ".xlsm").ToArray();
+                var text=files.Where(f=>Path.GetExtension(f).ToLowerInvariant() is ".txt").ToArray();
+                if(excel.Length!=1 || text.Length!=1) throw new Issue("Cần đúng một Excel nhập liệu và một file text tài khoản.");
                 Dossier? data=null;
                 string user="", userPassword="", approver="", approverPassword="";
-                foreach(var path in files)
+                if(text.Length==1)
+                {
+                    foreach(var line in File.ReadLines(text[0]))
+                    {
+                        var parts=line.Trim().TrimEnd('\\').Split(':',2);
+                        if(parts.Length!=2) continue;
+                        var label=parts[0].Trim().ToLowerInvariant(); var value=parts[1].Trim();
+                        if(label.Contains("bí thư") && label.Contains("tài khoản")) approver=value;
+                        else if(label.Contains("bí thư") && (label.Contains("mk") || label.Contains("mật khẩu"))) approverPassword=value;
+                        else if(label.Contains("tài khoản") || label=="tk") user=value;
+                        else if(label.Contains("mk") || label.Contains("mật khẩu")) userPassword=value;
+                    }
+                }
+                foreach(var path in excel)
                 {
                     if(File.GetAttributes(path).HasFlag(FileAttributes.ReparsePoint)) throw new Issue("Không dùng liên kết tệp.");
                     using var stream = File.OpenRead(path);
@@ -41,10 +55,10 @@ internal sealed record FolderItem(string Folder, Dossier? Data, string User, str
                             ?? sheet.Row(cell.Address.RowNumber).CellsUsed().FirstOrDefault(c=>c.Address.ColumnNumber>cell.Address.ColumnNumber);
                         if(next!=null) values[label]=Inputs.DisplayText(next);
                     }
-                    user=values.GetValueOrDefault("tài khoản kê khai") ?? values.GetValueOrDefault("username") ?? values.GetValueOrDefault("tài khoản") ?? "";
+                    if(text.Length==0) { user=values.GetValueOrDefault("tài khoản kê khai") ?? values.GetValueOrDefault("username") ?? values.GetValueOrDefault("tài khoản") ?? "";
                     approver=values.GetValueOrDefault("tài khoản bí thư") ?? values.GetValueOrDefault("tk bí thư") ?? "";
                     userPassword=values.GetValueOrDefault("mật khẩu kê khai") ?? values.GetValueOrDefault("mk") ?? values.GetValueOrDefault("mật khẩu") ?? "";
-                    approverPassword=values.GetValueOrDefault("mật khẩu bí thư") ?? "";
+                    approverPassword=values.GetValueOrDefault("mật khẩu bí thư") ?? ""; }
                 }
                 if(data==null) throw new Issue("Thiếu hồ sơ 09 biểu.");
                 if (string.IsNullOrWhiteSpace(user) || string.IsNullOrWhiteSpace(userPassword)) throw new Issue("Thiếu tài khoản hoặc mật khẩu kê khai.");

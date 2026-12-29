@@ -1,6 +1,6 @@
 # Xử lý hồ sơ · 0.3.1
 
-Chọn thư mục tổng để quét các thư mục con trực tiếp. Mỗi thư mục gồm một hồ sơ XLSX 09 biểu và một Excel tài khoản. Đặt tiêu đề Tài khoản hoặc username ở đầu cột, bên dưới là hai dòng tài khoản kekhai_ và pheduyet_. Không cần cột mật khẩu. Chọn từng đơn vị trong danh sách. Thư mục lỗi hiện lý do ngay trong danh sách.
+Chọn thư mục tổng để quét các thư mục con trực tiếp. Mỗi thư mục gồm một hồ sơ XLSX 09 biểu và một file text tài khoản. Đặt tiêu đề Tài khoản hoặc username ở đầu cột, bên dưới là hai dòng tài khoản kekhai_ và pheduyet_. Không cần cột mật khẩu. Chọn từng đơn vị trong danh sách. Thư mục lỗi hiện lý do ngay trong danh sách.
 
 Mở cổng Bí thư bằng Chrome, chọn tài khoản được gợi ý trong trình quản lý mật khẩu Chrome. Tự thao tác trên cổng, không cần tiện ích. Nhập mật khẩu kê khai trong ứng dụng cho từng hồ sơ. Có thể chọn tệp danh sách như trước.
 
