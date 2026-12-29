@@ -12,6 +12,9 @@ internal sealed record LoginWindow(nint Handle, int Pid, long Started, string Fi
                title.StartsWith("HỆ THỐNG NHẬP LIỆU",StringComparison.Ordinal);
     }
 
+    internal static bool IsEventTarget(string windowClass, string caption) =>
+        windowClass == "Tao Thread Event Target" && caption.Length == 0;
+
     internal static bool Excluded(string file) => Path.GetFileName(file).ToLowerInvariant() is
         "chrome.exe" or "msedge.exe" or "msedgewebview2.exe" or "firefox.exe" or "brave.exe" or
         "opera.exe" or "coccoc.exe" or "explorer.exe" or "vtvlappbatchtool.exe" or "passwordresettool.exe";

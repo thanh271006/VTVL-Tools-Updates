@@ -32,6 +32,13 @@ try
     Assert(LoginWindow.Select([browser,target],target.File.ToUpperInvariant())==target,"selected app with custom caption");
     Reject(()=>LoginWindow.Select([target with {KnownTitle=true}],"/other/official.exe"),"never fall back to another path");
     Reject(()=>LoginWindow.Select([target,target with {Handle=2}],target.File),"two windows");
+    var main = target with { Pid=1240, Handle=1378004, KnownTitle=true };
+    var tao = main with { Handle=1771214, KnownTitle=false };
+    var sample = new[] { (main,"Tauri Window",LoginWindow.Heading), (tao,"Tao Thread Event Target","") };
+    var surfaces = sample.Where(x=>!LoginWindow.IsEventTarget(x.Item2,x.Item3)).Select(x=>x.Item1);
+    Assert(LoginWindow.Select(surfaces,main.File)==main,"Tauri with visible Tao event target");
+    Reject(()=>LoginWindow.Select(surfaces.Append(main with {Handle=3}),main.File),"two real Tauri windows");
+    Assert(!LoginWindow.IsEventTarget("Tauri Window","") && !LoginWindow.IsEventTarget("Tao Thread Event Target","Other"),"keep unrelated windows");
     Reject(()=>LoginWindow.Select([target with {Minimized=true}],target.File),"minimized");
     target.CheckLogin(true,2,1,1,0,true,true);
     Reject(()=>target.CheckLogin(false,2,1,1,0,true,true),"anonymous login form");

@@ -13,6 +13,7 @@ internal static class WindowLocator
     [DllImport("user32.dll")] static extern bool IsIconic(nint hwnd);
     [DllImport("user32.dll")] static extern uint GetWindowThreadProcessId(nint hwnd, out int pid);
     [DllImport("user32.dll",CharSet=CharSet.Unicode)] static extern int GetWindowText(nint hwnd, StringBuilder caption, int size);
+    [DllImport("user32.dll",CharSet=CharSet.Unicode)] static extern int GetClassName(nint hwnd, StringBuilder name, int size);
 
     internal static LoginWindow Locate(string? selected)
     {
@@ -34,6 +35,12 @@ internal static class WindowLocator
                 GetWindowText(hwnd,caption,caption.Capacity);
                 bool known = LoginWindow.Recognizes(caption.ToString());
                 if (selected==null && !known) continue;
+                if (caption.Length == 0)
+                {
+                    var name = new StringBuilder(256);
+                    GetClassName(hwnd,name,name.Capacity);
+                    if (LoginWindow.IsEventTarget(name.ToString(),caption.ToString())) continue;
+                }
                 candidate = true;
                 var file = proc.MainModule?.FileName;
                 if (string.IsNullOrEmpty(file)) { inaccessible = true; continue; }
