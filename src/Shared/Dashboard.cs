@@ -217,7 +217,7 @@ internal sealed class Dashboard : Form
         inputPath=item.FileName; inputHash=item.Hash;
         Post("file",new {name=folders[index].Folder,count=1});
         Post("dossier",new {code=item.Code,name=item.Name,period=item.Period,rows=item.A1Rows,warning=item.Warning,
-            user=folders[index].User,approver=folders[index].Approver});
+            user=folders[index].User,userPassword=folders[index].UserPassword,approver=folders[index].Approver});
         Status("Đã chọn hồ sơ");
     }
     async Task BrowseFolders()

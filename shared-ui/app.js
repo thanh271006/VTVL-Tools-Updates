@@ -148,6 +148,7 @@
       dossier=data;
       $('unitCode').value=data.code;
       if(data.user!==undefined) $('unitUser').value=data.user;
+      if(data.userPassword!==undefined) $('unitPassword').value=data.userPassword;
       text('approver',(data.approver?'Bí thư: '+data.approver+' · ':'')+'Dùng phiên Chrome hoặc chọn tài khoản đã lưu trên cổng.');
       $('direct').hidden=false;
       text('readSummary','9 biểu và dự báo · '+data.rows+' dòng A1');

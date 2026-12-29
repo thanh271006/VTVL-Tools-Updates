@@ -2,7 +2,7 @@ using ClosedXML.Excel;
 
 namespace VTVL.Tools;
 
-internal sealed record FolderItem(string Folder, Dossier? Data, string User, string Approver, string Error)
+internal sealed record FolderItem(string Folder, Dossier? Data, string User, string UserPassword, string Approver, string ApproverPassword, string Error)
 {
     internal static List<FolderItem> Scan(string root)
     {
@@ -17,7 +17,7 @@ internal sealed record FolderItem(string Folder, Dossier? Data, string User, str
                     Path.GetExtension(f).ToLowerInvariant() is ".xlsx" or ".xlsm").ToArray();
                 if(files.Length!=2) throw new Issue("Cần đúng hai Excel.");
                 Dossier? data=null;
-                string user="", approver="";
+                string user="", userPassword="", approver="", approverPassword="";
                 foreach(var path in files)
                 {
                     if(File.GetAttributes(path).HasFlag(FileAttributes.ReparsePoint)) throw new Issue("Không dùng liên kết tệp.");
@@ -30,31 +30,27 @@ internal sealed record FolderItem(string Folder, Dossier? Data, string User, str
                         data=Dossier.Inspect(path,stream,book);
                         continue;
                     }
-                    var ids=new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+                    var values=new Dictionary<string,string>(StringComparer.OrdinalIgnoreCase);
                     foreach(var sheet in book.Worksheets.Where(s=>s.Visibility==XLWorksheetVisibility.Visible))
                     foreach(var row in sheet.RowsUsed().Where(r=>!r.IsHidden))
                     foreach(var cell in row.CellsUsed())
                     {
                         var label=Inputs.DisplayText(cell).ToLowerInvariant().Replace('_',' ');
-                        if(label is not ("username" or "tài khoản" or "tên đăng nhập" or "tài khoản bí thư" or "tài khoản kê khai" or "tk" or "tk bí thư")) continue;
-                        foreach(var next in sheet.Column(cell.Address.ColumnNumber).CellsUsed().Where(c=>c.Address.RowNumber>cell.Address.RowNumber).Take(2))
-                        {
-                            if(next.WorksheetRow().IsHidden) continue;
-                            var id=Inputs.DisplayText(next);
-                            if(System.Text.RegularExpressions.Regex.IsMatch(id,@"^(kekhai|pheduyet)_[a-zA-Z0-9_.-]+$")) ids.Add(id);
-                        }
+                        if(label is not ("username" or "tài khoản" or "tên đăng nhập" or "tài khoản bí thư" or "tài khoản kê khai" or "tk" or "tk bí thư" or "mk" or "mật khẩu" or "mật khẩu bí thư" or "mật khẩu kê khai")) continue;
+                        var next=sheet.Column(cell.Address.ColumnNumber).CellsUsed().FirstOrDefault(c=>c.Address.RowNumber>cell.Address.RowNumber)
+                            ?? sheet.Row(cell.Address.RowNumber).CellsUsed().FirstOrDefault(c=>c.Address.ColumnNumber>cell.Address.ColumnNumber);
+                        if(next!=null) values[label]=Inputs.DisplayText(next);
                     }
-                    string Unique(string prefix)
-                    {
-                        var matches=ids.Where(x=>x.StartsWith(prefix,StringComparison.OrdinalIgnoreCase)).ToArray();
-                        return matches.Length==1 ? matches[0] : "";
-                    }
-                    user=Unique("kekhai_"); approver=Unique("pheduyet_");
+                    user=values.GetValueOrDefault("tài khoản kê khai") ?? values.GetValueOrDefault("username") ?? values.GetValueOrDefault("tài khoản") ?? "";
+                    approver=values.GetValueOrDefault("tài khoản bí thư") ?? values.GetValueOrDefault("tk bí thư") ?? "";
+                    userPassword=values.GetValueOrDefault("mật khẩu kê khai") ?? values.GetValueOrDefault("mk") ?? values.GetValueOrDefault("mật khẩu") ?? "";
+                    approverPassword=values.GetValueOrDefault("mật khẩu bí thư") ?? "";
                 }
                 if(data==null) throw new Issue("Thiếu hồ sơ 09 biểu.");
-                result.Add(new(name,data,user,approver,""));
+                if (string.IsNullOrWhiteSpace(user) || string.IsNullOrWhiteSpace(userPassword)) throw new Issue("Thiếu tài khoản hoặc mật khẩu kê khai.");
+                result.Add(new(name,data,user,userPassword,approver,approverPassword,""));
             }
-            catch(Exception ex) { result.Add(new(name,null,"","",ex is Issue ? ex.Message : "Không đọc được Excel.")); }
+            catch(Exception ex) { result.Add(new(name,null,"","","","",ex is Issue ? ex.Message : "Không đọc được Excel.")); }
         }
         if(result.Count==0) throw new Issue("Không có thư mục con.");
         return result;
